@@ -46,9 +46,11 @@ defmodule Astro.Solar.SunRiseSet do
     the Sun crosses the horizon at a shallow angle, to 18 seconds at
     Tromsø.
 
-  * Both use the IAU 2006 precession; Skyfield uses the IAU 2000B
-    nutation where this module uses the largest terms of IAU 1980, which
-    differ by up to 22 milliarcseconds.
+  * Not the precession or the nutation, which are IAU 2006 and IAU 2000B
+    in both. This module finds the nutation once for the scan of a
+    search window and once for each bisected bracket, rather than for
+    every sample: it changes by under 0.2″ over the window, and much less
+    over a bracket, which leaves the result unchanged to 0.01 s.
 
   * Skyfield's refraction model optionally accounts for observer elevation
     and temperature/pressure, whereas this module uses the fixed 34′ standard
@@ -387,7 +389,8 @@ defmodule Astro.Solar.SunRiseSet do
     case h0_from_options(options) do
       {:ok, h0} ->
         dynamical_time = Time.dynamical_time_from_moment(moment)
-        altitude_f(dynamical_time, lat, lng, h0) >= 0.0
+        nutation = Coordinates.nutation(dynamical_time)
+        altitude_f(dynamical_time, %{lat: lat, lng: lng, h0: h0, nutation: nutation}) >= 0.0
 
       {:error, :invalid_solar_elevation} ->
         raise ArgumentError,
@@ -418,7 +421,11 @@ defmodule Astro.Solar.SunRiseSet do
   end
 
   defp find_sun_event(dt_start, dt_end, event, date, location, site, options) do
-    %{lat: lat, lng: lng, h0: h0} = site
+    # The nutation changes by under 0.2″ over the window, so the scan, which
+    # only looks for changes of sign, uses one value for all of it; each
+    # bisection finds its own for its bracket, within 12 minutes of every
+    # time it samples.
+    scan_site = Map.put(site, :nutation, Coordinates.nutation((dt_start + dt_end) / 2.0))
 
     # The scan is lazy: the samples are taken in order and stop at the first
     # bracket whose event falls on `date`, the one an eager scan of the whole
@@ -428,7 +435,7 @@ defmodule Astro.Solar.SunRiseSet do
       Stream.iterate(dt_start, &(&1 + @scan_step_s))
       |> Stream.take_while(&(&1 <= dt_end))
       |> Stream.map(fn dynamical_time ->
-        {dynamical_time, altitude_f(dynamical_time, lat, lng, h0)}
+        {dynamical_time, altitude_f(dynamical_time, scan_site)}
       end)
       |> Stream.chunk_every(2, 1, :discard)
       |> Stream.filter(fn [{_dt1, f1}, {_dt2, f2}] -> crossing?(event, f1, f2) end)
@@ -442,8 +449,10 @@ defmodule Astro.Solar.SunRiseSet do
       brackets
       |> with_time_zone(location, options)
       |> Enum.find_value(fn {[{dt_lo, f_lo}, {dt_hi, f_hi}], time_zone} ->
+        bracket_site = Map.put(site, :nutation, Coordinates.nutation((dt_lo + dt_hi) / 2.0))
+
         dt_lo
-        |> bisect(f_lo, dt_hi, f_hi, lat, lng, h0, @bisect_max)
+        |> bisect(f_lo, dt_hi, f_hi, bracket_site, @bisect_max)
         |> event_on_date(date, time_zone, options)
       end)
 
@@ -565,11 +574,11 @@ defmodule Astro.Solar.SunRiseSet do
   # Event occurs at f = 0, i.e. when the Sun's geometric altitude equals h0.
   # Positive f: Sun above the event threshold.
   # Negative f: Sun below the event threshold.
-  defp altitude_f(dynamical_time, lat, lng, h0) do
+  defp altitude_f(dynamical_time, %{lat: lat, lng: lng, h0: h0, nutation: nutation}) do
     moment = Time.dynamical_time_to_moment(dynamical_time)
-    {ra, dec, _distance} = Solar.solar_position(moment)
+    {ra, dec, _distance} = Solar.solar_position(moment, nutation)
 
-    gast = Coordinates.gast(dynamical_time)
+    gast = Coordinates.gast(dynamical_time, nutation)
     h = fmod(gast + lng - ra, 360.0)
     h = if h > 180.0, do: h - 360.0, else: h
 
@@ -583,20 +592,20 @@ defmodule Astro.Solar.SunRiseSet do
 
   # ── Bisection ────────────────────────────────────────────────────────────────
 
-  defp bisect(dt_lo, _f_lo, dt_hi, _f_hi, _lat, _lng, _h0, 0),
+  defp bisect(dt_lo, _f_lo, dt_hi, _f_hi, _site, 0),
     do: (dt_lo + dt_hi) / 2.0
 
-  defp bisect(dt_lo, f_lo, dt_hi, f_hi, lat, lng, h0, iters) do
+  defp bisect(dt_lo, f_lo, dt_hi, f_hi, site, iters) do
     if dt_hi - dt_lo <= @bisect_tol_s do
       (dt_lo + dt_hi) / 2.0
     else
       dt_mid = (dt_lo + dt_hi) / 2.0
-      f_mid = altitude_f(dt_mid, lat, lng, h0)
+      f_mid = altitude_f(dt_mid, site)
 
       if f_lo * f_mid <= 0.0 do
-        bisect(dt_lo, f_lo, dt_mid, f_mid, lat, lng, h0, iters - 1)
+        bisect(dt_lo, f_lo, dt_mid, f_mid, site, iters - 1)
       else
-        bisect(dt_mid, f_mid, dt_hi, f_hi, lat, lng, h0, iters - 1)
+        bisect(dt_mid, f_mid, dt_hi, f_hi, site, iters - 1)
       end
     end
   end

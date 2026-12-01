@@ -19,12 +19,12 @@ defmodule Astro.SkyfieldEventsTest do
   @utc_years 1972..2025
 
   describe "equinoxes and solstices agree with Skyfield" do
-    test "to within 1.5 seconds of Terrestrial Time, 1901–2099" do
+    test "to within 0.1 seconds of Terrestrial Time, 1901–2099" do
       for ["season", code, tt_julian_day, utc] <- @events do
         {:ok, sky_utc, 0} = DateTime.from_iso8601(utc)
         {:ok, astro} = Solar.equinox_and_solstice(sky_utc.year, @seasons[code])
 
-        assert_within(astro, tt_julian_day, sky_utc, 1.5)
+        assert_within(astro, tt_julian_day, sky_utc, 0.1)
       end
     end
   end
@@ -64,6 +64,28 @@ defmodule Astro.SkyfieldEventsTest do
     test "equinoxes and solstices fall back to the Meeus series" do
       assert {:ok, %DateTime{year: 1500, month: 3}} = Solar.equinox_and_solstice(1500, :march)
       assert {:ok, %DateTime{year: 2500, month: 12}} = Solar.equinox_and_solstice(2500, :december)
+    end
+  end
+
+  describe "nutation and mean obliquity agree with Skyfield (IAU 2000B, IAU 2006)" do
+    # Skyfield 1.55 `iau2000b_radians/1` and `mean_obliquity/1`, in radians,
+    # at Julian centuries of TT from J2000.0.
+    @nutation_references [
+      {-1.0, 8.409560635193584e-05, -1.111678223733268e-05, 4.093196610614512e-01},
+      {0.0, -6.754261253992231e-05, -2.797092331098566e-05, 4.090926006005828e-01},
+      {0.2345, -4.478868635760430e-05, 3.536917130724592e-05, 4.090393525125229e-01},
+      {1.0, 1.586677813945249e-05, 4.162057618703118e-05, 4.088655383587417e-01}
+    ]
+
+    # 1e-12 radians is 0.2 microarcseconds.
+    test "to within 1e-12 radians" do
+      for {julian_centuries, d_psi, d_eps, mean_obliquity} <- @nutation_references do
+        {astro_d_psi, astro_d_eps, astro_mean_obliquity} = Astro.Earth.nutation(julian_centuries)
+
+        assert abs(astro_d_psi - d_psi) < 1.0e-12
+        assert abs(astro_d_eps - d_eps) < 1.0e-12
+        assert abs(astro_mean_obliquity - mean_obliquity) < 1.0e-12
+      end
     end
   end
 

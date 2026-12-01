@@ -120,17 +120,17 @@ iex> Astro.hours_of_daylight {-62.3481, 82.5018}, ~D[2019-12-07]
 
 # Calculate solstices for 2019
 iex> Astro.solstice 2019, :december
-{:ok, ~U[2019-12-22 04:19:25.328840Z]}
+{:ok, ~U[2019-12-22 04:19:25.913095Z]}
 
 iex> Astro.solstice 2019, :june
-{:ok, ~U[2019-06-21 15:54:14.614936Z]}
+{:ok, ~U[2019-06-21 15:54:14.859734Z]}
 
 # Calculate equinoxes for 2019
 iex> Astro.equinox 2019, :march
-{:ok, ~U[2019-03-20 21:58:25.818914Z]}
+{:ok, ~U[2019-03-20 21:58:25.771550Z]}
 
 iex> Astro.equinox 2019, :september
-{:ok, ~U[2019-09-23 07:50:09.515789Z]}
+{:ok, ~U[2019-09-23 07:50:10.391292Z]}
 ```
 
 ## Specifying a location
@@ -212,7 +212,7 @@ A [comparison document](https://hexdocs.pm/astro/rise_and_set_comparisons.html) 
 
 * For the intersection of calendars and astronomy, [Calendrical Calculations](https://www.amazon.com/Calendrical-Calculations-Ultimate-Edward-Reingold/dp/1107683165) by Nachum Dershowitz and Edward M. Reingold remains the standard reference.
 
-* [Skyfield](https://rhodesmill.org/skyfield/) is a powerful astronomy library for Python. From 1950 to 2050, Astro's sunrises and sunsets agree with Skyfield's to within 1.6 seconds below 60° of latitude and its moonrises and moonsets to within 1.1 seconds; on average they [differ](https://hexdocs.pm/astro/rise_and_set_comparisons.html) by 0.8 seconds and 0.14 seconds. Equinoxes and solstices agree to within 1.1 seconds and new and full moons to within 0.12 seconds.
+* [Skyfield](https://rhodesmill.org/skyfield/) is a powerful astronomy library for Python. From 1950 to 2050, Astro's sunrises and sunsets agree with Skyfield's to within 1.6 seconds below 60° of latitude and its moonrises and moonsets to within 1.1 seconds; on average they [differ](https://hexdocs.pm/astro/rise_and_set_comparisons.html) by 0.8 seconds and 0.14 seconds. Equinoxes and solstices agree to within 0.06 seconds and new and full moons to within 0.12 seconds.
 
 * [timeanddate.com](https://www.timeanddate.com/astronomy/) is also a great web reference.
 

@@ -6,7 +6,9 @@ This is the changelog for Astro version 2.12.0, not yet released. For older chan
 
 ### Changed
 
-* JPL positions are reduced with the IAU 2006 precession and the ICRS frame bias, where they used the IAU 1976 precession. Equinoxes and solstices now agree with Skyfield within 1.1 s from 1901 to 2099, where they differed by up to 7.8 s.
+* JPL positions are reduced with the IAU 2006 precession, the ICRS frame bias and the IAU 2000B nutation, where they used the IAU 1976 precession and 17 terms of IAU 1980. Equinoxes and solstices now agree with Skyfield within 0.06 s from 1901 to 2099, where they differed by up to 7.8 s.
+
+* Rise and set searches find the nutation once per search window and bracket rather than for every sample, and phase and solar longitude searches finish with secant steps, so all are faster despite the longer series.
 
 * The [accuracy comparisons](https://hexdocs.pm/astro/rise_and_set_comparisons.html) cover twelve places from 1950 to 2090, and equinoxes, solstices and lunar phases against Skyfield.
 

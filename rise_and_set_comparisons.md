@@ -4,7 +4,7 @@ Astro's sunrise, sunset, moonrise, moonset, equinoxes, solstices and lunar phase
 
 ## Summary
 
-* **Against Skyfield** — from 1950 to 2050, sunrise and sunset agree to within 1.6 seconds below 60° of latitude, and moonrise and moonset to within 1.1 seconds below 60° and 2.2 seconds above it. From 1901 to 2099, equinoxes and solstices agree to within 1.1 seconds of Terrestrial Time, and new and full moons to within 0.12 seconds.
+* **Against Skyfield** — from 1950 to 2050, sunrise and sunset agree to within 1.6 seconds below 60° of latitude, and moonrise and moonset to within 1.1 seconds below 60° and 2.2 seconds above it. From 1901 to 2099, equinoxes and solstices agree to within 0.06 seconds of Terrestrial Time, and new and full moons to within 0.12 seconds.
 
 * **Against USNO and timeanddate.com** — every result is within the one-minute rounding of the published time, apart from three sunsets 60.6 seconds away, which is that rounding meeting a sub-second difference.
 
@@ -66,11 +66,11 @@ All 796 equinoxes and solstices from 1901 to 2099, from Skyfield's `almanac.seas
 
 | Span | Cases | Max | Mean |
 |---|---|---|---|
-| 1901–2099 | 796 | 1.11 s | 0.26 s |
-| 1972–2025 | 216 | 0.89 s | 0.22 s |
-| 2026–2099 | 296 | 1.11 s | 0.31 s |
+| 1901–2099 | 796 | 0.06 s | 0.01 s |
+| 1972–2025 | 216 | 0.04 s | 0.01 s |
+| 2026–2099 | 296 | 0.06 s | 0.02 s |
 
-The remaining difference comes from nutation: Astro uses the largest 17 terms of the IAU 1980 series, which differ from Skyfield's IAU 2000B by up to 22 milliarcseconds, about half a second of the Sun's motion. Both use the IAU 2006 precession; with the IAU 1976 precession that Astro used before, whose rate is 0.3″ a century too fast, the differences reached 7.8 s at the ends of the range.
+Both use the IAU 2006 precession and the IAU 2000B nutation. With the IAU 1976 precession that Astro used before, whose rate is 0.3″ a century too fast, the differences reached 7.8 s at the ends of the range, and with the IAU 1980 nutation 1.1 s.
 
 ### Against published times
 

@@ -6,11 +6,9 @@ Work planned for Astro. The detail of anything shipped is in the CHANGELOG.
 
 * [ ] **Remove `Astro.date_time_new_moon_at_or_before/1`** — deprecated in 2.6.2 in favour of `Astro.date_time_new_moon_before/1`; remove it in the next major release.
 
-## Deferred
-
-* [ ] **IAU 2000B nutation** — Astro's 17-term IAU 1980 nutation differs from IAU 2000B by up to 22 mas, about 0.5 s on an equinox, and is most of what remains of its 1.1 s from Skyfield. The 77-term series would close that but slow every apparent position by perhaps 30%; worth it only if sub-second equinoxes are wanted.
-
 ## Done
+
+* [x] **IAU 2000B nutation and IAU 2006 precession** — positions reduced as Skyfield and the Astronomical Almanac reduce them; equinoxes and solstices within 0.06 s of Skyfield. 2026-12-02, unreleased.
 
 * [x] **Answer every date from JPL or Meeus** — positions come from the JPL ephemeris where it covers the moment and from the Meeus series where it does not, so no consumer checks coverage or sees `{:error, :not_found}`. Plan in [plans/jpl-meeus-fallback.md](plans/jpl-meeus-fallback.md). 2026-10-31, v2.10.0.
 

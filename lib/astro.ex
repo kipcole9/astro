@@ -315,7 +315,7 @@ defmodule Astro do
   Earth-to-Sun vector is read from it at the moment less the light
   time, corrected for aberration, and rotated from the ICRF to the
   true equator of date by the frame bias, the IAU 2006 precession and
-  the IAU 1980 nutation.
+  the IAU 2000B nutation.
   Elsewhere the Sun's longitude comes from the 49-term series of
   Bretagnon and Simon, with aberration and nutation added, and is
   converted to right ascension and declination with the true
@@ -352,7 +352,7 @@ defmodule Astro do
       iex> %Geo.PointZ{coordinates: {right_ascension, declination, distance}, properties: properties} =
       ...>   Astro.sun_position_at(~D[1992-10-13])
       iex> {Float.round(right_ascension, 6), Float.round(declination, 6), round(distance)}
-      {-161.621235, -7.784067, 149240324715}
+      {-161.621235, -7.784066, 149240324715}
       iex> properties
       %{object: :sun, reference: :celestial}
 
@@ -417,7 +417,7 @@ defmodule Astro do
   Where the loaded JPL DE440s ephemeris covers the moment, the
   Earth-to-Moon vector is read from it 1.282 s earlier, the light
   time, and rotated from the ICRF to the true equator of date by the
-  frame bias, the IAU 2006 precession and the IAU 1980 nutation. No annual aberration is
+  frame bias, the IAU 2006 precession and the IAU 2000B nutation. No annual aberration is
   applied, because the Moon travels around the Sun with the Earth.
   Elsewhere the Moon's ecliptic longitude, latitude and distance come
   from the periodic terms of Meeus, *Astronomical Algorithms*, chapter
@@ -456,7 +456,7 @@ defmodule Astro do
 
       iex> Astro.moon_position_at(~D[1992-04-12]) |> Astro.Location.round(6)
       %Geo.PointZ{
-        coordinates: {134.697261, 13.765116, 368404879.697207},
+        coordinates: {134.697265, 13.765114, 368404879.697207},
         properties: %{object: :moon, reference: :celestial},
         srid: nil
       }
@@ -636,7 +636,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_before(~D[2021-08-23])
-      {:ok, ~U[2021-08-08 13:50:08.055769Z]}
+      {:ok, ~U[2021-08-08 13:50:08.050287Z]}
 
   ### Reference
 
@@ -719,7 +719,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_nearest(~D[2021-08-23])
-      {:ok, ~U[2021-08-08 13:50:08.055930Z]}
+      {:ok, ~U[2021-08-08 13:50:08.050267Z]}
 
   ### Reference
 
@@ -796,7 +796,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_at_or_after(~D[2021-08-23])
-      {:ok, ~U[2021-09-07 00:51:46.310600Z]}
+      {:ok, ~U[2021-09-07 00:51:46.303348Z]}
 
   ### Reference
 
@@ -858,10 +858,10 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.lunar_phase_at ~U[2021-08-22 12:02:02.816534Z]
-      180.00068331724364
+      180.0006842900613
 
       iex> Astro.lunar_phase_at(~U[2021-07-10 01:16:37.026816Z])
-      359.9999647885912
+      359.99996501081284
 
   Outside the loaded ephemeris the phase comes from the analytical
   series:
@@ -1011,7 +1011,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_lunar_phase_at_or_before(~D[2021-08-01], Astro.Lunar.new_moon_phase())
-      {:ok, ~U[2021-07-10 01:16:37.293883Z]}
+      {:ok, ~U[2021-07-10 01:16:37.291932Z]}
 
   ### Reference
 
@@ -1093,7 +1093,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_lunar_phase_at_or_after(~D[2021-08-01], Astro.Lunar.full_moon_phase())
-      {:ok, ~U[2021-08-22 12:01:58.156410Z]}
+      {:ok, ~U[2021-08-22 12:01:58.149500Z]}
 
   ### Reference
 
@@ -3323,9 +3323,9 @@ defmodule Astro do
 
   The search ends within a millisecond of the crossing. Inside the
   ephemeris, every equinox and solstice from 1901 to 2099 is within
-  1.1 s of Skyfield's in Terrestrial Time, 0.26 s on average. For the
-  June solstice of 1962, Astro gives 21:24:04.8 UTC, which is
-  21h24m39.0s TD, and Skyfield 21h24m39.2s TD; Meeus gives 21h24m42s TD
+  0.06 s of Skyfield's in Terrestrial Time, 0.01 s on average. For the
+  June solstice of 1962, Astro gives 21:24:05.0 UTC, which is
+  21h24m39.25s TD, and Skyfield 21h24m39.25s TD; Meeus gives 21h24m42s TD
   from the full VSOP87 theory (*Astronomical Algorithms*, chapter 27),
   in the IAU 1976 precession, whose rate the IAU 2006 precession
   corrects by 0.3″ a century. Outside the ephemeris the series put the
@@ -3341,7 +3341,7 @@ defmodule Astro do
       ~U[2019-03-20 21:58:25Z]
       iex> {:ok, dt} = Astro.equinox 2019, :september
       iex> DateTime.truncate(dt, :second)
-      ~U[2019-09-23 07:50:09Z]
+      ~U[2019-09-23 07:50:10Z]
       iex> {:ok, dt} = Astro.equinox 900, :march
       iex> DateTime.to_date(dt)
       ~D[0900-03-20]
@@ -3462,9 +3462,9 @@ defmodule Astro do
 
   The search ends within a millisecond of the crossing. Inside the
   ephemeris, every equinox and solstice from 1901 to 2099 is within
-  1.1 s of Skyfield's in Terrestrial Time, 0.26 s on average. For the
-  June solstice of 1962, Astro gives 21:24:04.8 UTC, which is
-  21h24m39.0s TD, and Skyfield 21h24m39.2s TD; Meeus gives 21h24m42s TD
+  0.06 s of Skyfield's in Terrestrial Time, 0.01 s on average. For the
+  June solstice of 1962, Astro gives 21:24:05.0 UTC, which is
+  21h24m39.25s TD, and Skyfield 21h24m39.25s TD; Meeus gives 21h24m42s TD
   from the full VSOP87 theory (*Astronomical Algorithms*, chapter 27),
   in the IAU 1976 precession, whose rate the IAU 2006 precession
   corrects by 0.3″ a century. Outside the ephemeris the series put the
@@ -3581,7 +3581,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.solar_noon {151.20666584, -33.8559799094}, ~D[2019-12-06]
-      {:ok, ~U[2019-12-06 01:45:52.973356Z]}
+      {:ok, ~U[2019-12-06 01:45:52.973095Z]}
 
   ### Reference
 
@@ -3649,13 +3649,13 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.sun_apparent_longitude ~D[2019-03-21]
-      0.0838458892730777
+      0.08384632756299208
       iex> Astro.sun_apparent_longitude ~D[2019-06-22]
-      90.32180711981147
+      90.32180426377978
       iex> Astro.sun_apparent_longitude ~D[2019-09-23]
-      179.6805209958061
+      179.6805114393127
       iex> Astro.sun_apparent_longitude ~D[2019-12-23]
-      270.835262447184
+      270.83525456285633
 
   ### Reference
 

@@ -205,8 +205,22 @@ defmodule Astro.Solar do
 
   @doc false
   def solar_position(t) do
-    {right_ascension, declination, distance} = apparent_sun_position(t)
+    t
+    |> apparent_sun_position()
+    |> right_ascension_in_range()
+  end
 
+  @doc false
+  # As `solar_position/1`, with the nutation at or near `t` already found, so
+  # that a search can find it once for the span it samples. It applies to the
+  # JPL position; the series, used outside the ephemeris, find their own.
+  def solar_position(t, nutation) do
+    t
+    |> apparent_sun_position(nutation)
+    |> right_ascension_in_range()
+  end
+
+  defp right_ascension_in_range({right_ascension, declination, distance}) do
     # Callers expect right ascension in (-180, 180], the range of the
     # previous atan2-based result, so it can occupy a Geo.PointZ longitude.
     right_ascension =
@@ -223,13 +237,23 @@ defmodule Astro.Solar do
   # so the choice is made in one place. Distances are in astronomical units.
 
   defp apparent_sun_position(t) do
-    case Astro.Ephemeris.sun_position_from_moment(t) do
-      {:ok, {right_ascension, declination, distance_km}} ->
-        {right_ascension, declination, Math.km_to_au(distance_km)}
+    t
+    |> Astro.Ephemeris.sun_position_from_moment()
+    |> sun_position_or_series(t)
+  end
 
-      {:error, :not_found} ->
-        analytical_solar_position(t)
-    end
+  defp apparent_sun_position(t, nutation) do
+    t
+    |> Astro.Ephemeris.sun_position_from_moment(nutation)
+    |> sun_position_or_series(t)
+  end
+
+  defp sun_position_or_series({:ok, {right_ascension, declination, distance_km}}, _t) do
+    {right_ascension, declination, Math.km_to_au(distance_km)}
+  end
+
+  defp sun_position_or_series({:error, :not_found}, t) do
+    analytical_solar_position(t)
   end
 
   defp apparent_sun_ecliptic_position(t) do
@@ -295,11 +319,11 @@ defmodule Astro.Solar do
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2024-03-20])
       iex> Astro.Solar.solar_ecliptic_longitude(moment)
-      359.8713906090571
+      359.8713915976484
 
       iex> moment = Astro.Time.date_time_to_moment(~D[1000-06-01])
       iex> Astro.Solar.solar_ecliptic_longitude(moment) |> Float.round(4)
-      69.5898
+      69.5899
 
   ### Reference
 
@@ -1216,7 +1240,7 @@ defmodule Astro.Solar do
 
   ### Accuracy
 
-  As for `Astro.equinox/3`: within 1.1 s of Skyfield inside the
+  As for `Astro.equinox/3`: within 0.06 s of Skyfield inside the
   ephemeris, and 19 s RMS from JPL with the series outside it.
 
   ### Examples

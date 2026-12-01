@@ -696,13 +696,15 @@ defmodule Astro.Time do
 
   ### Examples
 
-  Meeus's example 12.a, 1987 April 10 at 0h UT, is 197.6922296°:
+  Meeus's example 12.a, 1987 April 10 at 0h UT, is 197.6922296°. He
+  used the IAU 1980 nutation; with the IAU 2000B nutation the equation
+  of the equinoxes moves by about 6 milliarcseconds:
 
       iex> ~U[1987-04-10 00:00:00Z]
       ...> |> Astro.Time.date_time_to_moment()
       ...> |> Astro.Time.apparent_sidereal_from_moment()
       ...> |> Float.round(7)
-      197.6922296
+      197.6922315
 
   """
   @spec apparent_sidereal_from_moment(moment()) :: float()

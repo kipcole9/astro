@@ -38,7 +38,7 @@ Note the moon set *before* it rose on this date. That is not an error. The moon 
 
 ```elixir
 iex> Astro.lunar_phase_at(~D[2019-12-04])
-86.84254368995266
+86.84254463504959
 ```
 
 Just under 90°, so a day or so before first quarter.
@@ -72,10 +72,10 @@ Rather than asking what the phase is on a date, these search for when a phase oc
 
 ```elixir
 iex> Astro.date_time_new_moon_before(~D[2019-12-04])
-{:ok, ~U[2019-11-26 15:05:35.157516Z]}
+{:ok, ~U[2019-11-26 15:05:35.155555Z]}
 
 iex> Astro.date_time_new_moon_at_or_after(~D[2019-12-04])
-{:ok, ~U[2019-12-26 05:13:07.574649Z]}
+{:ok, ~U[2019-12-26 05:13:07.574720Z]}
 ```
 
 `date_time_new_moon_nearest/1` picks whichever of the two is closer.
@@ -84,7 +84,7 @@ For phases other than new, give the angle:
 
 ```elixir
 iex> Astro.date_time_lunar_phase_at_or_after(~D[2019-12-04], 180)
-{:ok, ~U[2019-12-12 05:12:15.755860Z]}
+{:ok, ~U[2019-12-12 05:12:15.755105Z]}
 ```
 
 `date_time_lunar_phase_at_or_before/2` searches backwards. Together these are what lunar and lunisolar calendars are built from — the new moon instants set the month boundaries.
@@ -179,7 +179,7 @@ iex> Astro.lunar_eclipse_at({77.21, 28.61}, ~D[2025-01-01])
 ```elixir
 iex> Astro.moon_position_at(~D[2019-12-04]) |> Astro.Location.round(6)
 %Geo.PointZ{
-  coordinates: {-18.270622, -12.619451, 403540383.151344},
+  coordinates: {-18.270627, -12.619453, 403540383.151344},
   srid: nil,
   properties: %{reference: :celestial, object: :moon}
 }

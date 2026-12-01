@@ -9,7 +9,7 @@ defmodule Astro.Coordinates do
   - Conversion of TDB seconds back to UTC `DateTime`.
   - Rotation of ICRF/J2000 Cartesian coordinates to the true equator and
     equinox of date using the ICRS frame bias, the IAU 2006 precession
-    and the IAU 1980 nutation.
+    and the IAU 2000B nutation.
   - Conversion of equatorial Cartesian to spherical (RA, Dec, distance).
   - Greenwich Apparent Sidereal Time (GAST) for the topocentric iteration.
 
@@ -27,7 +27,7 @@ defmodule Astro.Coordinates do
   Frame bias: IERS Conventions (2010), eq. 5.21.
   Precession: IAU 2006, Capitaine et al. (2003), A&A 412, 567–586;
               IERS Conventions (2010), eq. 5.40.
-  Nutation:   IAU 1980 series, Wahr (1981), Meeus Ch.22 (top 17 terms).
+  Nutation:   IAU 2000B, McCarthy and Luzum (2003); IERS Conventions (2010).
   GAST:       Meeus Ch.12 with equation of the equinoxes.
 
   """
@@ -117,7 +117,17 @@ defmodule Astro.Coordinates do
   """
   defdelegate julian_centuries_from_dynamical_time(dynamical_time), to: Astro.Time
 
-  # ── Frame bias, precession (IAU 2006) and nutation (IAU 1980) ────────────────
+  @doc false
+  # The nutation in longitude and obliquity and the mean obliquity at a
+  # dynamical time, as `Astro.Earth.nutation/1` returns them.
+  @spec nutation(float()) :: {float(), float(), float()}
+  def nutation(dynamical_time) do
+    dynamical_time
+    |> julian_centuries_from_dynamical_time()
+    |> Earth.nutation()
+  end
+
+  # ── Frame bias, precession (IAU 2006) and nutation (IAU 2000B) ───────────────
 
   @doc """
   Rotates a J2000.0 ICRF Cartesian vector to the true equator
@@ -125,8 +135,8 @@ defmodule Astro.Coordinates do
 
   The frame bias takes the ICRF to the mean equator and equinox of
   J2000.0, the precession matrix uses the IAU 2006 angles of Capitaine
-  et al. (2003), and the nutation uses the top 17 terms of the IAU 1980
-  series via `Astro.Earth.nutation/1`.
+  et al. (2003), and the nutation is IAU 2000B, via
+  `Astro.Earth.nutation/1`.
 
   ### Arguments
 
@@ -262,6 +272,14 @@ defmodule Astro.Coordinates do
   """
   @spec gast(float()) :: float()
   def gast(dynamical_time) do
+    gast(dynamical_time, nutation(dynamical_time))
+  end
+
+  @doc false
+  # As `gast/1`, with the nutation at or near `dynamical_time` already found,
+  # so that a search can find it once for the span it samples.
+  @spec gast(float(), {float(), float(), float()}) :: float()
+  def gast(dynamical_time, nutation) do
     # GMST must be computed from UT1 (≈ UTC), not TDB.
     # dynamical_time is TDB seconds past J2000.0; subtract ΔT to recover UTC seconds.
     jd_tt = dynamical_time / @seconds_per_day + @jd_j2000
@@ -286,9 +304,7 @@ defmodule Astro.Coordinates do
     gmst = if gmst < 0.0, do: gmst + 360.0, else: gmst
 
     # Equation of the equinoxes: Δψ · cos(ε), converted to degrees.
-    # Nutation uses TDB centuries — consistent with the ephemeris frame.
-    t_tdb = julian_centuries_from_dynamical_time(dynamical_time)
-    {dpsi, _deps, eps0} = Earth.nutation(t_tdb)
+    {dpsi, _deps, eps0} = nutation
     eq_eq = dpsi * :math.cos(eps0) * 180.0 / :math.pi()
 
     gast = gmst + eq_eq

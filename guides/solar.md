@@ -45,7 +45,7 @@ iex> datetime
 
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: :nautical)
 iex> datetime
-#DateTime<2019-12-04 04:33:22.755556+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 04:33:22.750044+11:00 AEDT Australia/Sydney>
 
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: :astronomical)
 iex> datetime
@@ -74,7 +74,7 @@ The moment the sun crosses the local meridian, which is when it is highest. It i
 
 ```elixir
 iex> Astro.solar_noon({151.20666584, -33.8559799094}, ~D[2019-12-04])
-{:ok, ~U[2019-12-04 01:45:04.039967Z]}
+{:ok, ~U[2019-12-04 01:45:04.039745Z]}
 ```
 
 ## Length of the day
@@ -103,10 +103,10 @@ These are instants, not dates, and they are the same instant everywhere on Earth
 
 ```elixir
 iex> Astro.equinox(2019, :march)
-{:ok, ~U[2019-03-20 21:58:25.818914Z]}
+{:ok, ~U[2019-03-20 21:58:25.771550Z]}
 
 iex> Astro.solstice(2019, :december)
-{:ok, ~U[2019-12-22 04:19:25.328840Z]}
+{:ok, ~U[2019-12-22 04:19:25.913095Z]}
 ```
 
 `:march` and `:september` are valid for `equinox/3`; `:june` and `:december` for `solstice/3`. Naming the month rather than "spring" or "summer" avoids the hemisphere ambiguity: the December solstice is midsummer in Sydney and midwinter in London.
@@ -224,12 +224,12 @@ iex> {Float.round(azimuth, 4), Float.round(elevation, 4)}
 iex> %Geo.PointZ{coordinates: {right_ascension, declination, distance}} =
 ...>   Astro.sun_position_at(~D[2019-12-04])
 iex> {Float.round(right_ascension, 6), Float.round(declination, 6), round(distance)}
-{-110.014576, -22.16161, 147457293563}
+{-110.014582, -22.161611, 147457293563}
 ```
 
 `sun_apparent_longitude/1` gives ecliptic longitude in degrees, which is what solar-term and zodiacal calculations are built on:
 
 ```elixir
 iex> Astro.sun_apparent_longitude(~D[2019-12-04])
-251.51995853914156
+251.51995309635248
 ```

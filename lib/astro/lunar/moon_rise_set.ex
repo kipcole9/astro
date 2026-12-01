@@ -64,9 +64,11 @@ defmodule Astro.Lunar.MoonRiseSet do
   and the Moon moves about half an arcsecond a second. Residual
   differences arise from:
 
-  * Both use the IAU 2006 precession; Skyfield uses the IAU 2000B
-    nutation where this module uses the largest terms of IAU 1980, which
-    differ by up to 22 milliarcseconds.
+  * Not the precession or the nutation, which are IAU 2006 and IAU 2000B
+    in both. This module finds the nutation once for the scan of a
+    search window and once for each bisected bracket, rather than for
+    every sample: it changes by under 0.2″ over the window, and much less
+    over a bracket, which leaves the result unchanged to 0.01 s.
 
   * Skyfield's refraction model optionally accounts for observer elevation
     and temperature/pressure, whereas this module uses the fixed 34′
@@ -379,9 +381,10 @@ defmodule Astro.Lunar.MoonRiseSet do
     #   :center          — centre of disk on the apparent horizon (Skyfield convention)
     limb = Keyword.get(options, :limb, :upper)
 
-    # Always use direct ephemeris for the coarse scan
-    direct_fn = fn dynamical_time ->
-      topocentric_f(dynamical_time, lat, lng, rho_sin_phi, rho_cos_phi, limb)
+    # Always use direct ephemeris for the coarse scan. The nutation is found
+    # by the caller, once for a span of samples.
+    direct_fn = fn dynamical_time, nutation ->
+      topocentric_f(dynamical_time, nutation, lat, lng, rho_sin_phi, rho_cos_phi, limb)
     end
 
     dt_midnight = Time.dynamical_time_from_moment(moment)
@@ -405,6 +408,12 @@ defmodule Astro.Lunar.MoonRiseSet do
   defp find_moon_event(dt_start, dt_end, direct_fn, event, interpolation, limb, date, context) do
     %{location: location, options: options} = context
 
+    # The nutation changes by under 0.2″ over the window, so the scan, which
+    # only looks for changes of sign, uses one value for all of it; each
+    # bisection finds its own for its bracket, within 12 minutes of every
+    # time it samples.
+    scan_nutation = Coordinates.nutation((dt_start + dt_end) / 2.0)
+
     # The scan is lazy: the samples are taken in order and stop at the first
     # bracket whose event falls on `date`, the one an eager scan of the whole
     # window would also have chosen, so the samples after it, half the
@@ -412,7 +421,9 @@ defmodule Astro.Lunar.MoonRiseSet do
     brackets =
       Stream.iterate(dt_start, &(&1 + @scan_step_s))
       |> Stream.take_while(&(&1 <= dt_end))
-      |> Stream.map(fn dynamical_time -> {dynamical_time, direct_fn.(dynamical_time)} end)
+      |> Stream.map(fn dynamical_time ->
+        {dynamical_time, direct_fn.(dynamical_time, scan_nutation)}
+      end)
       |> Stream.chunk_every(2, 1, :discard)
       |> Stream.filter(fn [{_dt1, f1}, {_dt2, f2}] -> crossing?(event, f1, f2) end)
 
@@ -425,7 +436,8 @@ defmodule Astro.Lunar.MoonRiseSet do
       brackets
       |> with_time_zone(location, options)
       |> Enum.find_value(fn {[{dt_lo, _f_lo}, {dt_hi, _f_hi}], time_zone} ->
-        alt_fn = refinement_fn(interpolation, dt_lo, dt_hi, direct_fn, limb, context)
+        bracket = {dt_lo, dt_hi, Coordinates.nutation((dt_lo + dt_hi) / 2.0)}
+        alt_fn = refinement_fn(interpolation, bracket, direct_fn, limb, context)
 
         # Re-evaluate bracket endpoints with the chosen function
         dt_lo
@@ -455,14 +467,17 @@ defmodule Astro.Lunar.MoonRiseSet do
 
   # For Lagrange mode, an interpolator centred on the bracket midpoint is
   # used for the bisection refinement.
-  defp refinement_fn(:direct, _dt_lo, _dt_hi, direct_fn, _limb, _context), do: direct_fn
+  defp refinement_fn(:direct, {_dt_lo, _dt_hi, nutation}, direct_fn, _limb, _context) do
+    fn dynamical_time -> direct_fn.(dynamical_time, nutation) end
+  end
 
-  defp refinement_fn(:lagrange, dt_lo, dt_hi, _direct_fn, limb, context) do
+  defp refinement_fn(:lagrange, {dt_lo, dt_hi, nutation}, _direct_fn, limb, context) do
     %{lat: lat, lng: lng, rho_sin_phi: rho_sin_phi, rho_cos_phi: rho_cos_phi} = context
     interp = build_lagrange_interpolator((dt_lo + dt_hi) / 2.0)
+    observer = {lat, lng, rho_sin_phi, rho_cos_phi}
 
     fn dynamical_time ->
-      lagrange_topocentric_f(dynamical_time, interp, lat, lng, rho_sin_phi, rho_cos_phi, limb)
+      lagrange_topocentric_f(dynamical_time, interp, nutation, observer, limb)
     end
   end
 
@@ -523,15 +538,15 @@ defmodule Astro.Lunar.MoonRiseSet do
   defp validate_limb(limb) when limb in [:upper, :center], do: :ok
   defp validate_limb(_limb), do: {:error, :invalid_limb}
 
-  defp topocentric_f(dynamical_time, lat, lng, rho_sin_phi, rho_cos_phi, limb) do
-    {ra_geo, dec_geo, dist_km} = moon_position(dynamical_time)
+  defp topocentric_f(dynamical_time, nutation, lat, lng, rho_sin_phi, rho_cos_phi, limb) do
+    {ra_geo, dec_geo, dist_km} = moon_position(dynamical_time, nutation)
 
     semi_diam = :math.asin(@moon_radius_km / dist_km) * 180.0 / :math.pi()
 
     parallax = Ephemeris.equatorial_horizontal_parallax(dist_km)
     sin_pi = :math.sin(to_rad(parallax))
 
-    gast = Coordinates.gast(dynamical_time)
+    gast = Coordinates.gast(dynamical_time, nutation)
     h_geo = fmod(gast + lng - ra_geo, 360.0)
     h_geo = if h_geo > 180.0, do: h_geo - 360.0, else: h_geo
 
@@ -570,9 +585,9 @@ defmodule Astro.Lunar.MoonRiseSet do
   # The Moon's geocentric right ascension and declination in degrees and its
   # distance in kilometres, from `Astro.Lunar`, which answers from the JPL
   # ephemeris or from the analytical series.
-  defp moon_position(dynamical_time) do
+  defp moon_position(dynamical_time, nutation) do
     moment = Time.dynamical_time_to_moment(dynamical_time)
-    {right_ascension, declination, distance_m} = Lunar.lunar_position(moment)
+    {right_ascension, declination, distance_m} = Lunar.lunar_position(moment, nutation)
     {right_ascension, declination, distance_m / 1000.0}
   end
 
@@ -585,9 +600,9 @@ defmodule Astro.Lunar.MoonRiseSet do
     dt0 = dt_center - @lagrange_interval_s
     dt2 = dt_center + @lagrange_interval_s
 
-    {ra0, dec0, dist0} = moon_position(dt0)
-    {ra1, dec1, dist1} = moon_position(dt_center)
-    {ra2, dec2, dist2} = moon_position(dt2)
+    {ra0, dec0, dist0} = moon_position(dt0, Coordinates.nutation(dt0))
+    {ra1, dec1, dist1} = moon_position(dt_center, Coordinates.nutation(dt_center))
+    {ra2, dec2, dist2} = moon_position(dt2, Coordinates.nutation(dt2))
 
     # Fix RA discontinuities near 0/360 boundary
     {ra0, ra1, ra2} = fix_ra_wrap(ra0, ra1, ra2)
@@ -622,7 +637,8 @@ defmodule Astro.Lunar.MoonRiseSet do
   # Altitude function using Lagrange-interpolated Moon position.
   # This mimics the Meeus Ch.15 approach where the Moon's geocentric
   # RA, Dec, and distance are interpolated from 3 daily tabular points.
-  defp lagrange_topocentric_f(dynamical_time, interp, lat, lng, rho_sin_phi, rho_cos_phi, limb) do
+  defp lagrange_topocentric_f(dynamical_time, interp, nutation, observer, limb) do
+    {lat, lng, rho_sin_phi, rho_cos_phi} = observer
     n = (dynamical_time - interp.dt_center) / interp.interval
 
     ra_geo = lagrange_3pt(n, interp.ra)
@@ -637,7 +653,7 @@ defmodule Astro.Lunar.MoonRiseSet do
     parallax = Ephemeris.equatorial_horizontal_parallax(dist_km)
     sin_pi = :math.sin(to_rad(parallax))
 
-    gast = Coordinates.gast(dynamical_time)
+    gast = Coordinates.gast(dynamical_time, nutation)
     h_geo = fmod(gast + lng - ra_geo, 360.0)
     h_geo = if h_geo > 180.0, do: h_geo - 360.0, else: h_geo
 

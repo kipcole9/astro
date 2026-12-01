@@ -137,8 +137,15 @@ defmodule Astro.Ephemeris do
   @spec moon_position_dt(float()) ::
           {:ok, {float(), float(), float()}} | {:error, term()}
   def moon_position_dt(dynamical_time) do
+    moon_position_dt(dynamical_time, Coordinates.nutation(dynamical_time))
+  end
+
+  @doc false
+  # As `moon_position_dt/1`, with the nutation already found, so that a
+  # search can find it once for the span it samples.
+  def moon_position_dt(dynamical_time, nutation) do
     with {:ok, geo} <- moon_geocentric_cartesian(dynamical_time - @moon_light_time_s) do
-      apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time)
+      apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time, nutation)
       {:ok, Coordinates.cartesian_to_spherical(apparent)}
     end
   end
@@ -209,8 +216,15 @@ defmodule Astro.Ephemeris do
   @spec sun_position_dt(float()) ::
           {:ok, {float(), float(), float()}} | {:error, term()}
   def sun_position_dt(dynamical_time) do
+    sun_position_dt(dynamical_time, Coordinates.nutation(dynamical_time))
+  end
+
+  @doc false
+  # As `sun_position_dt/1`, with the nutation already found, so that a
+  # search can find it once for the span it samples.
+  def sun_position_dt(dynamical_time, nutation) do
     with {:ok, geo} <- sun_geocentric_cartesian(dynamical_time - sun_light_time(dynamical_time)) do
-      apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time)
+      apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time, nutation)
       {:ok, Coordinates.cartesian_to_spherical(apparent)}
     end
   end
@@ -237,14 +251,20 @@ defmodule Astro.Ephemeris do
 
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.sun_ecliptic_position_dt(0.0)
       iex> {Float.round(longitude, 4), Float.round(latitude, 6), round(distance)}
-      {280.3682, 2.39e-4, 147103733}
+      {280.3682, 2.27e-4, 147103733}
 
   """
   @spec sun_ecliptic_position_dt(float()) ::
           {:ok, {float(), float(), float()}} | {:error, term()}
   def sun_ecliptic_position_dt(dynamical_time) do
+    sun_ecliptic_position_dt(dynamical_time, nutation_at(dynamical_time))
+  end
+
+  @doc false
+  # As `sun_ecliptic_position_dt/1`, with the nutation already found, so
+  # that the Sun's and the Moon's positions at one time can share it.
+  def sun_ecliptic_position_dt(dynamical_time, nutation) do
     with {:ok, geo} <- sun_geocentric_cartesian(dynamical_time - sun_light_time(dynamical_time)) do
-      nutation = nutation_at(dynamical_time)
       apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time, nutation)
       ecliptic = Coordinates.true_equator_to_ecliptic(apparent, dynamical_time, nutation)
       {:ok, Coordinates.cartesian_to_ecliptic_spherical(ecliptic)}
@@ -307,8 +327,14 @@ defmodule Astro.Ephemeris do
   @spec moon_ecliptic_position_dt(float()) ::
           {:ok, {float(), float(), float()}} | {:error, term()}
   def moon_ecliptic_position_dt(dynamical_time) do
+    moon_ecliptic_position_dt(dynamical_time, nutation_at(dynamical_time))
+  end
+
+  @doc false
+  # As `moon_ecliptic_position_dt/1`, with the nutation already found, so
+  # that the Sun's and the Moon's positions at one time can share it.
+  def moon_ecliptic_position_dt(dynamical_time, nutation) do
     with {:ok, geo} <- moon_geocentric_cartesian(dynamical_time - @moon_light_time_s) do
-      nutation = nutation_at(dynamical_time)
       apparent = Coordinates.icrf_to_true_equator(geo, dynamical_time, nutation)
       ecliptic = Coordinates.true_equator_to_ecliptic(apparent, dynamical_time, nutation)
       {:ok, Coordinates.cartesian_to_ecliptic_spherical(ecliptic)}
@@ -377,6 +403,14 @@ defmodule Astro.Ephemeris do
     |> sun_position_dt()
   end
 
+  @doc false
+  # As `sun_position_from_moment/1`, with the nutation already found.
+  def sun_position_from_moment(moment, nutation) do
+    moment
+    |> Astro.Time.dynamical_time_from_moment()
+    |> sun_position_dt(nutation)
+  end
+
   @doc """
   Computes the apparent geocentric equatorial position of the Moon for
   the given moment.
@@ -405,6 +439,14 @@ defmodule Astro.Ephemeris do
     moment
     |> Astro.Time.dynamical_time_from_moment()
     |> moon_position_dt()
+  end
+
+  @doc false
+  # As `moon_position_from_moment/1`, with the nutation already found.
+  def moon_position_from_moment(moment, nutation) do
+    moment
+    |> Astro.Time.dynamical_time_from_moment()
+    |> moon_position_dt(nutation)
   end
 
   # ── Coverage ────────────────────────────────────────────────────────────────
@@ -525,7 +567,7 @@ defmodule Astro.Ephemeris do
   # The nutation at a dynamical time, found once for both rotations an
   # ecliptic position makes: to the true equator, and on to the ecliptic.
   defp nutation_at(dynamical_time) do
-    dynamical_time |> Coordinates.julian_centuries_from_dynamical_time() |> Astro.Earth.nutation()
+    Coordinates.nutation(dynamical_time)
   end
 
   # The segments the Moon's and the Sun's geocentric positions are chained

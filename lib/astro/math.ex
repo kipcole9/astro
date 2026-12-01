@@ -8,6 +8,13 @@ defmodule Astro.Math do
   @au_to_km 149_597_870.7
   @au_to_m 149_597_870.7 * 1_000
 
+  # `invert_angular/5` bisects to this width, in days, and finishes with the
+  # secant method when a finer tolerance is asked for; a smooth angle needs
+  # far fewer secant steps than bisection steps to go from 86 s to a
+  # millisecond. The secant search takes at most this many steps.
+  @secant_handover_days 1.0e-3
+  @secant_steps 8
+
   defmacro to_degrees(radians) do
     radians_to_degrees = @radians_to_degrees
 
@@ -334,9 +341,53 @@ defmodule Astro.Math do
   def invert_angular(f, y, a, b, tolerance \\ 1 / 100_000.0) do
     # returns X such that A =< X =< B for which f(X) = Y
     # where |X-X0| < Tolerance
-    phi = fn l, u -> u - l < tolerance end
+    coarse = Kernel.max(tolerance, @secant_handover_days)
+    phi = fn l, u -> u - l < coarse end
     psi = fn x -> mod(f.(x) - y, 360.0) < deg(180.0) end
-    bisection_search(a, b, phi, psi)
+    estimate = bisection_search(a, b, phi, psi)
+
+    if tolerance < coarse do
+      refine_angular(f, y, estimate, coarse, tolerance, {a, b, phi, psi})
+    else
+      estimate
+    end
+  end
+
+  # Secant steps from `estimate`, within `width` of the crossing, until a step
+  # is shorter than `tolerance`. Should a step leave the bracket the search
+  # falls back to bisection to `tolerance`.
+  defp refine_angular(f, y, estimate, width, tolerance, {a, b, _phi, psi}) do
+    previous = estimate - width / 2.0
+    offset = fn x -> mod(f.(x) - y + 180.0, 360.0) - 180.0 end
+
+    case secant_angular(offset, previous, offset.(previous), estimate, tolerance, @secant_steps) do
+      {:ok, x} when x >= a and x <= b -> x
+      _otherwise -> bisection_search(a, b, fn l, u -> u - l < tolerance end, psi)
+    end
+  end
+
+  defp secant_angular(_offset, _previous, _previous_value, _current, _tolerance, 0) do
+    :error
+  end
+
+  defp secant_angular(offset, previous, previous_value, current, tolerance, steps) do
+    current_value = offset.(current)
+
+    if current_value == previous_value do
+      {:ok, current}
+    else
+      next = current - current_value * (current - previous) / (current_value - previous_value)
+      secant_converged(offset, current, current_value, next, tolerance, steps)
+    end
+  end
+
+  defp secant_converged(_offset, current, _current_value, next, tolerance, _steps)
+       when abs(next - current) < tolerance do
+    {:ok, next}
+  end
+
+  defp secant_converged(offset, current, current_value, next, tolerance, steps) do
+    secant_angular(offset, current, current_value, next, tolerance, steps - 1)
   end
 
   # The search also ends when the midpoint rounds to an end of the bracket:

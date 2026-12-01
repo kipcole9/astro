@@ -77,9 +77,12 @@ defmodule Astro.LunarGeometryTest do
       end
     end
 
+    # Meeus worked the example with the IAU 1980 nutation; Astro's IAU 2000B
+    # moves the equation of the equinoxes by about 6 milliarcseconds, so the
+    # two agree to 0.00001° (0.036″).
     test "apparent sidereal time matches Meeus's worked example" do
       moment = Astro.Time.date_time_to_moment(~U[1987-04-10 00:00:00Z])
-      assert_in_delta Astro.Time.apparent_sidereal_from_moment(moment), 197.6922296, 1.0e-6
+      assert_in_delta Astro.Time.apparent_sidereal_from_moment(moment), 197.6922296, 1.0e-5
     end
   end
 

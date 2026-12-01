@@ -5,8 +5,8 @@ defmodule Astro.Earth do
 
   This module provides physical and geometric constants for the
   Earth (equatorial radius, atmospheric refraction, apparent solar
-  radius, mean obliquity) together with the IAU 1980 nutation
-  series and elevation adjustments used by the rise/set algorithms
+  radius, mean obliquity) together with the IAU 2000B nutation
+  and the IAU 2006 mean obliquity and elevation adjustments used by the rise/set algorithms
   in `Astro.Solar.SunRiseSet` and `Astro.Lunar.MoonRiseSet`.
 
   ## Function groups
@@ -23,7 +23,7 @@ defmodule Astro.Earth do
 
   ### Nutation
 
-  * `nutation/1` — IAU 1980 nutation in longitude and obliquity (17-term)
+  * `nutation/1` — IAU 2000B nutation in longitude and obliquity, and the IAU 2006 mean obliquity
 
   ### Observer geometry
 
@@ -56,29 +56,116 @@ defmodule Astro.Earth do
   @earth_radius 6_378.1366
   @earth_radius_m @earth_radius * @meters_per_kilometer
 
-  # Top 17 terms of the IAU 1980 nutation series.
-  # Format: {D, M, M', F, Om, dpsi_s (0.0001"), deps_c (0.0001")}
+  # The IAU 2000B nutation (McCarthy and Luzum 2003; IERS Conventions 2010,
+  # section 5.5.1): the 77 largest lunisolar terms of IAU 2000A. Each row is
+  # the multipliers of the Delaunay arguments {l, l', F, D, Ω}, then A, A',
+  # A'', B, B' and B'' in units of 0.1 µas, where
+  #   Δψ = Σ (A + A′t) sin(arg) + A″ cos(arg)
+  #   Δε = Σ (B + B′t) cos(arg) + B″ sin(arg).
   @nutation_terms [
-    {0, 0, 0, 0, 1, -171_996.0, 92_025.0},
-    {-2, 0, 0, 2, 2, -13_187.0, 5_736.0},
-    {0, 0, 0, 2, 2, -2_274.0, 977.0},
-    {0, 0, 0, 0, 2, 2_062.0, -895.0},
-    {0, 1, 0, 0, 0, 1_426.0, 54.0},
-    {0, 0, 1, 0, 0, 712.0, -7.0},
-    {-2, 1, 0, 2, 2, -517.0, 224.0},
-    {0, 0, 0, 2, 1, -386.0, 200.0},
-    {0, 0, 1, 2, 2, -301.0, 129.0},
-    {-2, -1, 0, 2, 2, 217.0, -95.0},
-    {-2, 0, 1, 0, 0, -158.0, 0.0},
-    {-2, 0, 0, 2, 1, 129.0, -70.0},
-    {0, 0, -1, 2, 2, 123.0, -53.0},
-    {2, 0, 0, 0, 0, 63.0, 0.0},
-    {0, 0, 1, 0, 1, 63.0, -33.0},
-    {2, 0, -1, 2, 2, -59.0, 26.0},
-    {0, 0, -1, 0, 1, -58.0, 32.0}
+    {0, 0, 0, 0, 1, -172_064_161.0, -174_666.0, 33_386.0, 92_052_331.0, 9086.0, 15_377.0},
+    {0, 0, 2, -2, 2, -13_170_906.0, -1675.0, -13_696.0, 5_730_336.0, -3015.0, -4587.0},
+    {0, 0, 2, 0, 2, -2_276_413.0, -234.0, 2796.0, 978_459.0, -485.0, 1374.0},
+    {0, 0, 0, 0, 2, 2_074_554.0, 207.0, -698.0, -897_492.0, 470.0, -291.0},
+    {0, 1, 0, 0, 0, 1_475_877.0, -3633.0, 11_817.0, 73_871.0, -184.0, -1924.0},
+    {0, 1, 2, -2, 2, -516_821.0, 1226.0, -524.0, 224_386.0, -677.0, -174.0},
+    {1, 0, 0, 0, 0, 711_159.0, 73.0, -872.0, -6750.0, 0.0, 358.0},
+    {0, 0, 2, 0, 1, -387_298.0, -367.0, 380.0, 200_728.0, 18.0, 318.0},
+    {1, 0, 2, 0, 2, -301_461.0, -36.0, 816.0, 129_025.0, -63.0, 367.0},
+    {0, -1, 2, -2, 2, 215_829.0, -494.0, 111.0, -95_929.0, 299.0, 132.0},
+    {0, 0, 2, -2, 1, 128_227.0, 137.0, 181.0, -68_982.0, -9.0, 39.0},
+    {-1, 0, 2, 0, 2, 123_457.0, 11.0, 19.0, -53_311.0, 32.0, -4.0},
+    {-1, 0, 0, 2, 0, 156_994.0, 10.0, -168.0, -1235.0, 0.0, 82.0},
+    {1, 0, 0, 0, 1, 63_110.0, 63.0, 27.0, -33_228.0, 0.0, -9.0},
+    {-1, 0, 0, 0, 1, -57_976.0, -63.0, -189.0, 31_429.0, 0.0, -75.0},
+    {-1, 0, 2, 2, 2, -59_641.0, -11.0, 149.0, 25_543.0, -11.0, 66.0},
+    {1, 0, 2, 0, 1, -51_613.0, -42.0, 129.0, 26_366.0, 0.0, 78.0},
+    {-2, 0, 2, 0, 1, 45_893.0, 50.0, 31.0, -24_236.0, -10.0, 20.0},
+    {0, 0, 0, 2, 0, 63_384.0, 11.0, -150.0, -1220.0, 0.0, 29.0},
+    {0, 0, 2, 2, 2, -38_571.0, -1.0, 158.0, 16_452.0, -11.0, 68.0},
+    {0, -2, 2, -2, 2, 32_481.0, 0.0, 0.0, -13_870.0, 0.0, 0.0},
+    {-2, 0, 0, 2, 0, -47_722.0, 0.0, -18.0, 477.0, 0.0, -25.0},
+    {2, 0, 2, 0, 2, -31_046.0, -1.0, 131.0, 13_238.0, -11.0, 59.0},
+    {1, 0, 2, -2, 2, 28_593.0, 0.0, -1.0, -12_338.0, 10.0, -3.0},
+    {-1, 0, 2, 0, 1, 20_441.0, 21.0, 10.0, -10_758.0, 0.0, -3.0},
+    {2, 0, 0, 0, 0, 29_243.0, 0.0, -74.0, -609.0, 0.0, 13.0},
+    {0, 0, 2, 0, 0, 25_887.0, 0.0, -66.0, -550.0, 0.0, 11.0},
+    {0, 1, 0, 0, 1, -14_053.0, -25.0, 79.0, 8551.0, -2.0, -45.0},
+    {-1, 0, 0, 2, 1, 15_164.0, 10.0, 11.0, -8001.0, 0.0, -1.0},
+    {0, 2, 2, -2, 2, -15_794.0, 72.0, -16.0, 6850.0, -42.0, -5.0},
+    {0, 0, -2, 2, 0, 21_783.0, 0.0, 13.0, -167.0, 0.0, 13.0},
+    {1, 0, 0, -2, 1, -12_873.0, -10.0, -37.0, 6953.0, 0.0, -14.0},
+    {0, -1, 0, 0, 1, -12_654.0, 11.0, 63.0, 6415.0, 0.0, 26.0},
+    {-1, 0, 2, 2, 1, -10_204.0, 0.0, 25.0, 5222.0, 0.0, 15.0},
+    {0, 2, 0, 0, 0, 16_707.0, -85.0, -10.0, 168.0, -1.0, 10.0},
+    {1, 0, 2, 2, 2, -7691.0, 0.0, 44.0, 3268.0, 0.0, 19.0},
+    {-2, 0, 2, 0, 0, -11_024.0, 0.0, -14.0, 104.0, 0.0, 2.0},
+    {0, 1, 2, 0, 2, 7566.0, -21.0, -11.0, -3250.0, 0.0, -5.0},
+    {0, 0, 2, 2, 1, -6637.0, -11.0, 25.0, 3353.0, 0.0, 14.0},
+    {0, -1, 2, 0, 2, -7141.0, 21.0, 8.0, 3070.0, 0.0, 4.0},
+    {0, 0, 0, 2, 1, -6302.0, -11.0, 2.0, 3272.0, 0.0, 4.0},
+    {1, 0, 2, -2, 1, 5800.0, 10.0, 2.0, -3045.0, 0.0, -1.0},
+    {2, 0, 2, -2, 2, 6443.0, 0.0, -7.0, -2768.0, 0.0, -4.0},
+    {-2, 0, 0, 2, 1, -5774.0, -11.0, -15.0, 3041.0, 0.0, -5.0},
+    {2, 0, 2, 0, 1, -5350.0, 0.0, 21.0, 2695.0, 0.0, 12.0},
+    {0, -1, 2, -2, 1, -4752.0, -11.0, -3.0, 2719.0, 0.0, -3.0},
+    {0, 0, 0, -2, 1, -4940.0, -11.0, -21.0, 2720.0, 0.0, -9.0},
+    {-1, -1, 0, 2, 0, 7350.0, 0.0, -8.0, -51.0, 0.0, 4.0},
+    {2, 0, 0, -2, 1, 4065.0, 0.0, 6.0, -2206.0, 0.0, 1.0},
+    {1, 0, 0, 2, 0, 6579.0, 0.0, -24.0, -199.0, 0.0, 2.0},
+    {0, 1, 2, -2, 1, 3579.0, 0.0, 5.0, -1900.0, 0.0, 1.0},
+    {1, -1, 0, 0, 0, 4725.0, 0.0, -6.0, -41.0, 0.0, 3.0},
+    {-2, 0, 2, 0, 2, -3075.0, 0.0, -2.0, 1313.0, 0.0, -1.0},
+    {3, 0, 2, 0, 2, -2904.0, 0.0, 15.0, 1233.0, 0.0, 7.0},
+    {0, -1, 0, 2, 0, 4348.0, 0.0, -10.0, -81.0, 0.0, 2.0},
+    {1, -1, 2, 0, 2, -2878.0, 0.0, 8.0, 1232.0, 0.0, 4.0},
+    {0, 0, 0, 1, 0, -4230.0, 0.0, 5.0, -20.0, 0.0, -2.0},
+    {-1, -1, 2, 2, 2, -2819.0, 0.0, 7.0, 1207.0, 0.0, 3.0},
+    {-1, 0, 2, 0, 0, -4056.0, 0.0, 5.0, 40.0, 0.0, -2.0},
+    {0, -1, 2, 2, 2, -2647.0, 0.0, 11.0, 1129.0, 0.0, 5.0},
+    {-2, 0, 0, 0, 1, -2294.0, 0.0, -10.0, 1266.0, 0.0, -4.0},
+    {1, 1, 2, 0, 2, 2481.0, 0.0, -7.0, -1062.0, 0.0, -3.0},
+    {2, 0, 0, 0, 1, 2179.0, 0.0, -2.0, -1129.0, 0.0, -2.0},
+    {-1, 1, 0, 1, 0, 3276.0, 0.0, 1.0, -9.0, 0.0, 0.0},
+    {1, 1, 0, 0, 0, -3389.0, 0.0, 5.0, 35.0, 0.0, -2.0},
+    {1, 0, 2, 0, 0, 3339.0, 0.0, -13.0, -107.0, 0.0, 1.0},
+    {-1, 0, 2, -2, 1, -1987.0, 0.0, -6.0, 1073.0, 0.0, -2.0},
+    {1, 0, 0, 0, 2, -1981.0, 0.0, 0.0, 854.0, 0.0, 0.0},
+    {-1, 0, 0, 1, 0, 4026.0, 0.0, -353.0, -553.0, 0.0, -139.0},
+    {0, 0, 2, 1, 2, 1660.0, 0.0, -5.0, -710.0, 0.0, -2.0},
+    {-1, 0, 2, 4, 2, -1521.0, 0.0, 9.0, 647.0, 0.0, 4.0},
+    {-1, 1, 0, 1, 1, 1314.0, 0.0, 0.0, -700.0, 0.0, 0.0},
+    {0, -2, 2, -2, 1, -1283.0, 0.0, 0.0, 672.0, 0.0, 0.0},
+    {1, 0, 2, 2, 1, -1331.0, 0.0, 8.0, 663.0, 0.0, 4.0},
+    {-2, 0, 2, 2, 2, 1383.0, 0.0, -2.0, -594.0, 0.0, -2.0},
+    {-1, 0, 0, 0, 2, 1405.0, 0.0, 4.0, -610.0, 0.0, 2.0},
+    {1, 1, 2, -2, 2, 1290.0, 0.0, 0.0, -556.0, 0.0, 0.0}
   ]
 
-  @deg_to_rad :math.pi() / 180.0
+  # The Delaunay arguments l, l', F, D and Ω to first order in Julian
+  # centuries, as IAU 2000B takes them (Simon et al. 1994), in arcseconds:
+  # the value at J2000.0 and the rate.
+  @delaunay_arguments {
+    {485_868.249036, 1_717_915_923.2178},
+    {1_287_104.79305, 129_596_581.0481},
+    {335_779.526232, 1_739_527_262.8478},
+    {1_072_260.70369, 1_602_961_601.2090},
+    {450_160.398036, -6_962_890.5431}
+  }
+
+  # IAU 2000B replaces the planetary terms of IAU 2000A with fixed offsets,
+  # in arcseconds.
+  @planetary_offset_psi -0.000135
+  @planetary_offset_eps 0.000388
+
+  # The IAU 2006 mean obliquity of the ecliptic in arcseconds, as polynomial
+  # coefficients in Julian centuries of TT from J2000.0 (Capitaine et al.
+  # 2003, eq. 39).
+  @mean_obliquity [84_381.406, -46.836769, -0.0001831, 0.00200340, -0.000000576, -0.0000000434]
+
+  @arcseconds_per_circle 1_296_000.0
+  @arcsec_to_rad :math.pi() / (180.0 * 3600.0)
+  @tenth_microarcsec_to_rad 1.0e-7 * :math.pi() / (180.0 * 3600.0)
 
   @doc false
   def meters_per_kilometer, do: @meters_per_kilometer
@@ -247,8 +334,15 @@ defmodule Astro.Earth do
   end
 
   @doc """
-  Computes IAU 1980 [nutation](https://en.wikipedia.org/wiki/Astronomical_nutation#:~:text=Earth's%20nutation,-Learn%20more&text=Nutation%20(N)%20of%20the%20Earth,spherical%20figure%20of%20the%20Earth.))
-  in longitude and obliquity, and the mean obliquity.
+  Computes the IAU 2000B [nutation](https://en.wikipedia.org/wiki/Astronomical_nutation#:~:text=Earth's%20nutation,-Learn%20more&text=Nutation%20(N)%20of%20the%20Earth,spherical%20figure%20of%20the%20Earth.))
+  in longitude and obliquity, and the IAU 2006 mean obliquity.
+
+  IAU 2000B (McCarthy and Luzum 2003) is the 77 largest lunisolar terms
+  of the IAU 2000A series, with fixed offsets for its planetary terms;
+  it agrees with IAU 2000A to within a milliarcsecond between 1995 and
+  2050. The mean obliquity is that of Capitaine et al. (2003), which
+  belongs with the IAU 2006 precession. Both agree with Skyfield's to
+  better than a microarcsecond.
 
   ### Arguments
 
@@ -269,45 +363,50 @@ defmodule Astro.Earth do
   """
   @spec nutation(c :: Time.julian_centuries()) :: {float(), float(), float()}
   def nutation(c) do
-    # Fundamental arguments (degrees, Meeus Ch.22)
-    d = 297.85036 + 445_267.111480 * c - 0.0019142 * c * c + c * c * c / 189_474.0
-    m = 357.52772 + 35_999.050340 * c - 0.0001603 * c * c - c * c * c / 300_000.0
-    mp = 134.96298 + 477_198.867398 * c + 0.0086972 * c * c + c * c * c / 56_250.0
-    f = 93.27191 + 483_202.017538 * c - 0.0036825 * c * c + c * c * c / 327_270.0
-    om = 125.04452 - 1_934.136261 * c + 0.0020708 * c * c + c * c * c / 450_000.0
+    arguments = delaunay_arguments(c)
+    {dpsi_units, deps_units} = nutation_sum(@nutation_terms, arguments, c, 0.0, 0.0)
 
-    {dpsi_units, deps_units} = nutation_sum(@nutation_terms, d, m, mp, f, om, 0.0, 0.0)
-
-    # Convert from 0.0001 arcseconds to radians
-    dpsi = dpsi_units * 0.0001 / @arcsec_per_deg * :math.pi() / 180.0
-    deps = deps_units * 0.0001 / @arcsec_per_deg * :math.pi() / 180.0
-
-    # Mean obliquity of the ecliptic (Meeus eq 22.2), arcseconds → radians
-    eps0_arcsec = 84_381.448 - 46.8150 * c - 0.00059 * c * c + 0.001813 * c * c * c
-    eps0 = eps0_arcsec / @arcsec_per_deg * :math.pi() / 180.0
+    dpsi = dpsi_units * @tenth_microarcsec_to_rad + @planetary_offset_psi * @arcsec_to_rad
+    deps = deps_units * @tenth_microarcsec_to_rad + @planetary_offset_eps * @arcsec_to_rad
+    eps0 = Astro.Math.poly(c, @mean_obliquity) * @arcsec_to_rad
 
     {dpsi, deps, eps0}
   end
 
-  # Sums the nutation series left to right, as the reduce it replaces did, so
-  # the result is unchanged. Direct recursion avoids a closure call and an
-  # accumulator tuple per term, and `@deg_to_rad` is the same `pi / 180.0`
-  # the loop previously recomputed on every term.
-  defp nutation_sum([], _d, _m, _mp, _f, _om, acc_psi, acc_eps), do: {acc_psi, acc_eps}
+  defp delaunay_arguments(c) do
+    {l, l_prime, f, d, om} = @delaunay_arguments
 
-  defp nutation_sum([{td, tm, tmp, tf, tom, ds, dc} | rest], d, m, mp, f, om, acc_psi, acc_eps) do
-    arg_deg = td * d + tm * m + tmp * mp + tf * f + tom * om
-    arg_rad = @deg_to_rad * arg_deg
+    {
+      delaunay_argument(l, c),
+      delaunay_argument(l_prime, c),
+      delaunay_argument(f, c),
+      delaunay_argument(d, c),
+      delaunay_argument(om, c)
+    }
+  end
+
+  defp delaunay_argument({at_j2000, rate}, c) do
+    :math.fmod(at_j2000 + rate * c, @arcseconds_per_circle) * @arcsec_to_rad
+  end
+
+  # Sums the series by direct recursion, which avoids a closure call and an
+  # accumulator tuple per term.
+  defp nutation_sum([], _arguments, _c, acc_psi, acc_eps) do
+    {acc_psi, acc_eps}
+  end
+
+  defp nutation_sum([term | rest], {l, l_prime, f, d, om} = arguments, c, acc_psi, acc_eps) do
+    {nl, nl_prime, nf, nd, nom, a, a_t, a_cos, b, b_t, b_sin} = term
+    arg = nl * l + nl_prime * l_prime + nf * f + nd * d + nom * om
+    sin_arg = :math.sin(arg)
+    cos_arg = :math.cos(arg)
 
     nutation_sum(
       rest,
-      d,
-      m,
-      mp,
-      f,
-      om,
-      acc_psi + ds * :math.sin(arg_rad),
-      acc_eps + dc * :math.cos(arg_rad)
+      arguments,
+      c,
+      acc_psi + (a + a_t * c) * sin_arg + a_cos * cos_arg,
+      acc_eps + (b + b_t * c) * cos_arg + b_sin * sin_arg
     )
   end
 

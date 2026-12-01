@@ -637,7 +637,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_before 738390
-      738375.576482127
+      738375.5764820635
 
   ### Reference
 
@@ -694,7 +694,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_at_or_after(738390)
-      738405.035952669
+      738405.035952585
 
   ### Reference
 
@@ -1072,7 +1072,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_nearest(738390)
-      738375.5764821288
+      738375.5764820633
 
   ### Reference
 
@@ -1122,10 +1122,10 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.lunar_phase_at(738389.5007195644)
-      179.99179127148588
+      179.99179224418722
 
       iex> Astro.Lunar.lunar_phase_at(738346.0544609067)
-      0.014269956926000305
+      0.014270179410246442
 
   ### Reference
 
@@ -1139,7 +1139,36 @@ defmodule Astro.Lunar do
   @spec lunar_phase_at(t :: Astro.Time.moment()) :: Astro.angle()
 
   def lunar_phase_at(t) when is_number(t) do
-    mod(lunar_ecliptic_longitude(t) - Solar.solar_ecliptic_longitude(t), 360.0)
+    dynamical_time = Time.dynamical_time_from_moment(t)
+
+    # Both longitudes are taken at the same time, so they share one nutation.
+    nutation = Astro.Coordinates.nutation(dynamical_time)
+
+    moon_longitude =
+      ecliptic_longitude(
+        Astro.Ephemeris.moon_ecliptic_position_dt(dynamical_time, nutation),
+        t,
+        &analytical_lunar_longitude/1
+      )
+
+    sun_longitude =
+      ecliptic_longitude(
+        Astro.Ephemeris.sun_ecliptic_position_dt(dynamical_time, nutation),
+        t,
+        &Solar.solar_ecliptic_longitude/1
+      )
+
+    mod(moon_longitude - sun_longitude, 360.0)
+  end
+
+  # The longitude from an ephemeris position, or from `series` where the
+  # ephemeris does not cover the moment.
+  defp ecliptic_longitude({:ok, {longitude, _latitude, _distance}}, _t, _series) do
+    longitude
+  end
+
+  defp ecliptic_longitude({:error, :not_found}, t, series) do
+    series.(t)
   end
 
   @doc """
@@ -1170,7 +1199,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_before(738368, Astro.Lunar.new_moon_phase())
-      738346.05320942
+      738346.0532093974
 
   ### Reference
 
@@ -1217,7 +1246,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_after(738368, Astro.Lunar.full_moon_phase())
-      738389.501367551
+      738389.5013674711
 
   ### Reference
 
@@ -1274,8 +1303,22 @@ defmodule Astro.Lunar do
           {Astro.angle(), Astro.angle(), Astro.meters()}
 
   def lunar_position(t) do
-    {right_ascension, declination, distance} = apparent_moon_position(t)
+    t
+    |> apparent_moon_position()
+    |> right_ascension_in_range()
+  end
 
+  @doc false
+  # As `lunar_position/1`, with the nutation at or near `t` already found, so
+  # that a search can find it once for the span it samples. It applies to the
+  # JPL position; the series, used outside the ephemeris, find their own.
+  def lunar_position(t, nutation) do
+    t
+    |> apparent_moon_position(nutation)
+    |> right_ascension_in_range()
+  end
+
+  defp right_ascension_in_range({right_ascension, declination, distance}) do
     # Callers expect right ascension in (-180, 180], the range of the
     # previous atan2-based result, so it can occupy a Geo.PointZ longitude.
     right_ascension =
@@ -1292,13 +1335,23 @@ defmodule Astro.Lunar do
   # functions, so the choice is made in one place. Distances are in metres.
 
   defp apparent_moon_position(t) do
-    case Astro.Ephemeris.moon_position_from_moment(t) do
-      {:ok, {right_ascension, declination, distance_km}} ->
-        {right_ascension, declination, distance_km * Earth.meters_per_kilometer()}
+    t
+    |> Astro.Ephemeris.moon_position_from_moment()
+    |> moon_position_or_series(t)
+  end
 
-      {:error, :not_found} ->
-        analytical_lunar_position(t)
-    end
+  defp apparent_moon_position(t, nutation) do
+    t
+    |> Astro.Ephemeris.moon_position_from_moment(nutation)
+    |> moon_position_or_series(t)
+  end
+
+  defp moon_position_or_series({:ok, {right_ascension, declination, distance_km}}, _t) do
+    {right_ascension, declination, distance_km * Earth.meters_per_kilometer()}
+  end
+
+  defp moon_position_or_series({:error, :not_found}, t) do
+    analytical_lunar_position(t)
   end
 
   defp apparent_moon_ecliptic_position(t) do
@@ -2160,7 +2213,7 @@ defmodule Astro.Lunar do
       iex> moment = Astro.Time.dynamical_time_to_moment((2_448_724.5 - 2_451_545.0) * 86_400.0)
       iex> {longitude, latitude, distance} = Astro.Lunar.analytical_lunar_ecliptic_position(moment)
       iex> {Float.round(longitude, 6), Float.round(latitude, 6), Float.round(distance / 1000.0, 1)}
-      {133.167263, -3.229131, 368409.7}
+      {133.167267, -3.229131, 368409.7}
 
   ### Reference
 
@@ -2209,7 +2262,7 @@ defmodule Astro.Lunar do
       iex> moment = Astro.Time.dynamical_time_to_moment((2_448_724.5 - 2_451_545.0) * 86_400.0)
       iex> {right_ascension, declination, _distance} = Astro.Lunar.analytical_lunar_position(moment)
       iex> {Float.round(right_ascension, 6), Float.round(declination, 6)}
-      {134.688466, 13.768364}
+      {134.688468, 13.768354}
 
   ### Reference
 

@@ -9,7 +9,8 @@ defmodule Astro.DeprecatedTest do
   end
 
   test "mean_obliquity_of_ecliptic/1 is the mean obliquity of Astro.Earth.nutation/1" do
-    assert_in_delta call(Astro.Solar, :mean_obliquity_of_ecliptic, 0.0), 23.43929111111111, 1.0e-9
+    # The IAU 2006 mean obliquity at J2000.0, 84,381.406″.
+    assert_in_delta call(Astro.Solar, :mean_obliquity_of_ecliptic, 0.0), 84_381.406 / 3600, 1.0e-9
   end
 
   describe "deprecated positions agree with the JPL-based functions" do
