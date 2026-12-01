@@ -9,11 +9,11 @@ Examples use Sydney, `{151.20666584, -33.8559799094}`, and assume `:tz_world` is
 ```elixir
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 05:37:06.206432+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:37:06.200961+11:00 AEDT Australia/Sydney>
 
 iex> {:ok, datetime} = Astro.sunset({151.20666584, -33.8559799094}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 19:53:18.155710+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 19:53:18.150198+11:00 AEDT Australia/Sydney>
 ```
 
 Both return `{:error, :no_time}` where the event does not happen — inside the Arctic or Antarctic circles around the solstices:
@@ -41,7 +41,7 @@ The default of `90.0` is not geometric sunrise. It includes the standard allowan
 ```elixir
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: :civil)
 iex> datetime
-#DateTime<2019-12-04 05:08:27.472363+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:08:27.466851+11:00 AEDT Australia/Sydney>
 
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: :nautical)
 iex> datetime
@@ -57,7 +57,7 @@ The same option applies to sunset, where it gives the end of that twilight rathe
 ```elixir
 iex> {:ok, datetime} = Astro.sunset({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: :civil)
 iex> datetime
-#DateTime<2019-12-04 20:21:59.911087+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 20:21:59.905575+11:00 AEDT Australia/Sydney>
 ```
 
 Any float works if you need a threshold of your own — a local religious observance, or an aviation rule:
@@ -65,7 +65,7 @@ Any float works if you need a threshold of your own — a local religious observ
 ```elixir
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04], solar_elevation: 95.0)
 iex> datetime
-#DateTime<2019-12-04 05:14:05.867752+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:14:05.862240+11:00 AEDT Australia/Sydney>
 ```
 
 ## Solar noon
@@ -74,7 +74,7 @@ The moment the sun crosses the local meridian, which is when it is highest. It i
 
 ```elixir
 iex> Astro.solar_noon({151.20666584, -33.8559799094}, ~D[2019-12-04])
-{:ok, ~U[2019-12-04 01:45:04.043588Z]}
+{:ok, ~U[2019-12-04 01:45:04.039967Z]}
 ```
 
 ## Length of the day
@@ -103,10 +103,10 @@ These are instants, not dates, and they are the same instant everywhere on Earth
 
 ```elixir
 iex> Astro.equinox(2019, :march)
-{:ok, ~U[2019-03-20 21:58:24.583335Z]}
+{:ok, ~U[2019-03-20 21:58:25.818914Z]}
 
 iex> Astro.solstice(2019, :december)
-{:ok, ~U[2019-12-22 04:19:24.069965Z]}
+{:ok, ~U[2019-12-22 04:19:25.328840Z]}
 ```
 
 `:march` and `:september` are valid for `equinox/3`; `:june` and `:december` for `solstice/3`. Naming the month rather than "spring" or "summer" avoids the hemisphere ambiguity: the December solstice is midsummer in Sydney and midwinter in London.
@@ -215,7 +215,7 @@ For the geometry itself rather than the events derived from it.
 iex> {azimuth, elevation} =
 ...>   Astro.sun_azimuth_elevation({151.20666584, -33.8559799094}, ~U[2019-12-04 02:00:00Z])
 iex> {Float.round(azimuth, 4), Float.round(elevation, 4)}
-{343.3379, 77.8643}
+{343.3378, 77.8643}
 ```
 
 `sun_position_at/1` gives the geocentric celestial position as a `Geo.PointZ` — right ascension and declination in degrees, with distance in metres:
@@ -224,12 +224,12 @@ iex> {Float.round(azimuth, 4), Float.round(elevation, 4)}
 iex> %Geo.PointZ{coordinates: {right_ascension, declination, distance}} =
 ...>   Astro.sun_position_at(~D[2019-12-04])
 iex> {Float.round(right_ascension, 6), Float.round(declination, 6), round(distance)}
-{-110.014561, -22.161617, 147457293563}
+{-110.014576, -22.16161, 147457293563}
 ```
 
 `sun_apparent_longitude/1` gives ecliptic longitude in degrees, which is what solar-term and zodiacal calculations are built on:
 
 ```elixir
 iex> Astro.sun_apparent_longitude(~D[2019-12-04])
-251.51997333873487
+251.51995853914156
 ```

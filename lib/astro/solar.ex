@@ -287,15 +287,15 @@ defmodule Astro.Solar do
   ### Accuracy
 
   From JPL inside the loaded ephemeris; elsewhere from
-  `analytical_solar_ecliptic_position/1`, within 0.75″ RMS and about
-  2″ of JPL over 1900–2100. The [accuracy guide](accuracy.md) gives
+  `analytical_solar_ecliptic_position/1`, within 0.76″ RMS and about
+  2.6″ of JPL over 1900–2100. The [accuracy guide](accuracy.md) gives
   the details.
 
   ### Examples
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2024-03-20])
       iex> Astro.Solar.solar_ecliptic_longitude(moment)
-      359.87140902027863
+      359.8713906090571
 
       iex> moment = Astro.Time.date_time_to_moment(~D[1000-06-01])
       iex> Astro.Solar.solar_ecliptic_longitude(moment) |> Float.round(4)
@@ -1000,7 +1000,7 @@ defmodule Astro.Solar do
 
   ### Accuracy
 
-  Against JPL over 1900–2100: longitude 0.75″ RMS and 2.3″ at most,
+  Against JPL over 1900–2100: longitude 0.76″ RMS and 2.6″ at most,
   with a mean bias of +0.56″, and distance 4,300 km RMS. Between −2000
   and 3000 the series agrees with Meeus's chapter 25 series within
   45″; at ±10,000 years they differ by more than a day of the Sun's
@@ -1049,8 +1049,8 @@ defmodule Astro.Solar do
 
   ### Accuracy
 
-  Against JPL over 1900–2100: right ascension 0.76″ RMS and
-  declination 0.50″ RMS (2.2″ and 1.3″ at most). The
+  Against JPL over 1900–2100: right ascension 0.78″ RMS and
+  declination 0.50″ RMS (2.5″ and 1.3″ at most). The
   [accuracy guide](accuracy.md) gives the details.
 
   ### Examples
@@ -1216,9 +1216,8 @@ defmodule Astro.Solar do
 
   ### Accuracy
 
-  As for `Astro.equinox/3`: within a second of Meeus's full VSOP87
-  time for the June 1962 solstice inside the ephemeris, and 18 s RMS
-  from JPL with the series outside it.
+  As for `Astro.equinox/3`: within 1.1 s of Skyfield inside the
+  ephemeris, and 19 s RMS from JPL with the series outside it.
 
   ### Examples
 

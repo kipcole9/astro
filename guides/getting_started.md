@@ -82,11 +82,11 @@ Three forms are accepted, and they are equivalent:
 ```elixir
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 05:37:06.206432+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:37:06.200961+11:00 AEDT Australia/Sydney>
 
 iex> {:ok, datetime} = Astro.sunrise(%Geo.Point{coordinates: {151.20666584, -33.8559799094}}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 05:37:06.206432+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:37:06.200961+11:00 AEDT Australia/Sydney>
 ```
 
 `Geo.PointZ` also works and carries an altitude, which affects rise and set times slightly.

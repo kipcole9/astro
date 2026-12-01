@@ -24,8 +24,9 @@ defmodule Astro.MoonRiseSetTest do
 
   A tolerance of ±1 minute is applied to all time comparisons.
   This is achievable because our algorithm uses JPL DE440s ephemerides with
-  correct IAU 1976/1980 precession and nutation, yielding a mean absolute
-  error of ~16 seconds against USNO (DE430-based, nearest-minute rounding).
+  IAU 2006 precession and IAU 1980 nutation, yielding a mean absolute
+  error of ~16 seconds against USNO, which is what its nearest-minute
+  rounding produces on its own.
   """
 
   use ExUnit.Case, async: true

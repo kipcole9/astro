@@ -56,16 +56,22 @@ defmodule Astro.Lunar.MoonRiseSet do
   [Skyfield](https://rhodesmill.org/skyfield/) is a high-accuracy Python
   astronomy library that also uses JPL ephemerides for lunar position and
   a numerical root-finding approach. The two implementations share the
-  same underlying positional data source and a similar solver strategy,
-  so they are expected to agree to within a few seconds. Residual
+  same underlying positional data source and a similar solver strategy.
+  Every 7th day from 1950 to 2050 at twelve places, they agree to 0.14
+  seconds on average, and to within 1.1 seconds below 60° of latitude
+  and 2.2 seconds above it; the largest differences are in
+  2050, where the two libraries' predictions of ΔT differ by 17 seconds,
+  and the Moon moves about half an arcsecond a second. Residual
   differences arise from:
 
-  * Skyfield uses the IERS-based precession-nutation model (IAU 2000A/2006),
-    while this module uses IAU 1976 precession and IAU 1980 nutation. For
-    the Moon the RA difference is below 0.1″ for modern dates.
+  * Both use the IAU 2006 precession; Skyfield uses the IAU 2000B
+    nutation where this module uses the largest terms of IAU 1980, which
+    differ by up to 22 milliarcseconds.
+
   * Skyfield's refraction model optionally accounts for observer elevation
     and temperature/pressure, whereas this module uses the fixed 34′
     standard atmosphere constant.
+
   * Skyfield computes a fully rigorous topocentric position using the ITRS
     to GCRS transformation, while this module uses the Meeus Ch.40
     approximation. The difference is negligible (< 0.01″) for the Moon.

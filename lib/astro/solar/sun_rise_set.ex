@@ -37,13 +37,19 @@ defmodule Astro.Solar.SunRiseSet do
   astronomy library that also uses JPL ephemerides (DE421/DE440) for solar
   position and a numerical root-finding approach. The two implementations
   share the same underlying positional data source and a similar solver
-  strategy (coarse scan then bisection), so they are expected to agree to
-  within a few seconds for standard (geometric) sunrise/sunset. Residual
-  differences arise from:
+  strategy (coarse scan then bisection). Every 7th day from 1950 to 2050
+  at nine places below 60° of latitude, they agree to within 1.6 seconds,
+  0.8 seconds on average. Residual differences arise from:
 
-  * Skyfield uses the IERS-based precession-nutation model (IAU 2000A/2006),
-    while this module uses IAU 1976 precession and IAU 1980 nutation. The
-    difference in apparent solar RA is below 0.01 s of time for modern dates.
+  * Skyfield uses the Sun's apparent semi-diameter, where this module uses
+    the conventional 16′. This is most of the difference, and grows where
+    the Sun crosses the horizon at a shallow angle, to 18 seconds at
+    Tromsø.
+
+  * Both use the IAU 2006 precession; Skyfield uses the IAU 2000B
+    nutation where this module uses the largest terms of IAU 1980, which
+    differ by up to 22 milliarcseconds.
+
   * Skyfield's refraction model optionally accounts for observer elevation
     and temperature/pressure, whereas this module uses the fixed 34′ standard
     atmosphere constant.

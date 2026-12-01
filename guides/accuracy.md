@@ -12,7 +12,7 @@ Astro has two sources for the apparent positions of the Sun and the Moon, and ch
 
 Where the loaded kernel covers a moment, the position comes from JPL; everywhere else it comes from the series. The choice is made in one place for each body, in `Astro.Solar` and `Astro.Lunar`, so every function answers for any date without checking coverage.
 
-JPL positions are rotated to the true equator and equinox of date with the IAU 1976 precession and IAU 1980 nutation, corrected for light time and aberration. This reduction reproduces Meeus's full-precision VSOP87 example for the Sun (*Astronomical Algorithms*, example 25.b) to 0.2″.
+JPL positions are rotated to the true equator and equinox of date with the ICRS frame bias, the IAU 2006 precession of Capitaine and others (2003) and the IAU 1980 nutation, corrected for light time and aberration. The IAU 2006 precession is the one the *Astronomical Almanac* has used since 2009, and Skyfield uses it too. This reduction reproduces Meeus's full-precision VSOP87 example for the Sun (*Astronomical Algorithms*, example 25.b) to 0.2″.
 
 ## Within the ephemeris
 
@@ -20,13 +20,15 @@ Inside 1900–2100 (or 1849–2150 with the full kernel), positions are limited 
 
 | Result | Compared with | Agreement |
 |---|---|---|
-| Sunrise and sunset | Skyfield, same ephemeris | 0.95 s mean, 1.6 s at most |
-| Moonrise and moonset | Skyfield, same ephemeris | 0.08 s mean, 0.1 s at most |
+| Sunrise and sunset, below 60° of latitude | Skyfield, same ephemeris, 1950–2050 | 0.8 s mean, 1.6 s at most |
+| Moonrise and moonset | Skyfield, same ephemeris, 1950–2050 | 0.14 s mean, 1.1 s at most below 60° of latitude, 2.2 s above |
+| Equinoxes and solstices | Skyfield, same ephemeris, 1901–2099 | 0.26 s mean, 1.1 s at most |
+| New and full moons | Skyfield, same ephemeris, 1950–2095 | 0.06 s mean, 0.12 s at most |
 | Sunrise and sunset | timeanddate.com, to the minute | 28.8 s mean, within a minute in 307 of 310 cases |
 | Moonrise and moonset | USNO, to the minute | 15.5 s mean, 29 s at most |
-| June solstice of 1962 | Meeus, full VSOP87 theory, to the second | the same second |
+| June solstice of 1962 | Meeus, full VSOP87 theory in the IAU 1976 precession, to the second | 3 s earlier |
 
-The remaining second against Skyfield for the Sun comes from the horizon: Astro uses a fixed solar radius of 16′ where Skyfield uses the apparent radius. The [rise and set comparisons](rise_and_set_comparisons.md) give the details.
+The remaining second against Skyfield for the Sun comes from the horizon: Astro uses a fixed solar radius of 16′ where Skyfield uses the apparent radius. Equinoxes and solstices are compared in Terrestrial Time, and differ by the nutation, which Astro takes from the largest terms of the IAU 1980 series and Skyfield from IAU 2000B; the two differ by up to 22 milliarcseconds, about half a second of the Sun's motion. Meeus's solstice is 3 s later because the IAU 1976 precession's rate is 0.3″ a century too fast, which IAU 2006 corrects. The [accuracy comparisons](rise_and_set_comparisons.md) give the details.
 
 ## Outside the ephemeris
 
@@ -37,11 +39,11 @@ The analytical series were measured against JPL by answering every date in 1900�
 | Sunrise, sunset | 0.07 s | 0.21 s |
 | Moonrise, moonset | 0.22 s | 0.93 s |
 | Solar noon | 0.06 s | 0.15 s |
-| Equinoxes and solstices | 18 s | 50 s |
+| Equinoxes and solstices | 19 s | 53 s |
 | New moons | 6.0 s | 20 s |
 | Full moons | 6.2 s | 30 s |
-| The Sun's right ascension and declination | 0.76″ and 0.50″ | 2.2″ and 1.3″ |
-| The Sun's apparent longitude | 0.75″ | 2.0″ |
+| The Sun's right ascension and declination | 0.78″ and 0.50″ | 2.5″ and 1.3″ |
+| The Sun's apparent longitude | 0.76″ | 2.6″ |
 | The Moon's right ascension and declination | 2.7″ and 1.3″ | 10.1″ and 6.5″ |
 | The Moon's distance | 2.9 km | 11.7 km |
 | The lunar phase | 2.8″ | 11.5″ |

@@ -90,12 +90,12 @@ end
 # Sunrise in Sydney on December 4th
 iex> {:ok, datetime} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 05:37:06.206432+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 05:37:06.200961+11:00 AEDT Australia/Sydney>
 
 # Sunset in Sydney on December 4th
 iex> {:ok, datetime} = Astro.sunset({151.20666584, -33.8559799094}, ~D[2019-12-04])
 iex> datetime
-#DateTime<2019-12-04 19:53:18.155710+11:00 AEDT Australia/Sydney>
+#DateTime<2019-12-04 19:53:18.150198+11:00 AEDT Australia/Sydney>
 
 # Sunset in the town of Alert in Nunavut, Canada
 # ...doesn't exist since there is no sunset in summer
@@ -120,17 +120,17 @@ iex> Astro.hours_of_daylight {-62.3481, 82.5018}, ~D[2019-12-07]
 
 # Calculate solstices for 2019
 iex> Astro.solstice 2019, :december
-{:ok, ~U[2019-12-22 04:19:24.069965Z]}
+{:ok, ~U[2019-12-22 04:19:25.328840Z]}
 
 iex> Astro.solstice 2019, :june
-{:ok, ~U[2019-06-21 15:54:13.309300Z]}
+{:ok, ~U[2019-06-21 15:54:14.614936Z]}
 
 # Calculate equinoxes for 2019
 iex> Astro.equinox 2019, :march
-{:ok, ~U[2019-03-20 21:58:24.583335Z]}
+{:ok, ~U[2019-03-20 21:58:25.818914Z]}
 
 iex> Astro.equinox 2019, :september
-{:ok, ~U[2019-09-23 07:50:08.222978Z]}
+{:ok, ~U[2019-09-23 07:50:09.515789Z]}
 ```
 
 ## Specifying a location
@@ -202,7 +202,7 @@ Astro 2 finds rise and set times from the JPL DE440s ephemeris by scanning and b
 
 For the Moon it is also fully topocentric: the observer's displacement from the Earth's centre is applied to the Moon's position before its altitude is computed, rather than using Meeus's approximation of the parallax in altitude, h0 = 0.7275π − 0.5667°.
 
-A [comparison document](https://hexdocs.pm/astro/rise_and_set_comparisons.html) shows how Astro's rise and set times compare with Skyfield (JPL DE440s), the USNO (DE430) and [timeanddate.com](https://timeanddate.com).
+A [comparison document](https://hexdocs.pm/astro/rise_and_set_comparisons.html) shows how Astro's rise and set times, equinoxes, solstices and lunar phases compare with Skyfield (JPL DE440s), the USNO and [timeanddate.com](https://timeanddate.com).
 
 ## References
 
@@ -212,7 +212,7 @@ A [comparison document](https://hexdocs.pm/astro/rise_and_set_comparisons.html) 
 
 * For the intersection of calendars and astronomy, [Calendrical Calculations](https://www.amazon.com/Calendrical-Calculations-Ultimate-Edward-Reingold/dp/1107683165) by Nachum Dershowitz and Edward M. Reingold remains the standard reference.
 
-* [Skyfield](https://rhodesmill.org/skyfield/) is a powerful astronomy library for Python. Astro's rise and set times agree with Skyfield's to within 2 seconds; on average they [differ](https://hexdocs.pm/astro/rise_and_set_comparisons.html) by 1.0 second for sunrise and sunset and 0.1 seconds for moonrise and moonset.
+* [Skyfield](https://rhodesmill.org/skyfield/) is a powerful astronomy library for Python. From 1950 to 2050, Astro's sunrises and sunsets agree with Skyfield's to within 1.6 seconds below 60° of latitude and its moonrises and moonsets to within 1.1 seconds; on average they [differ](https://hexdocs.pm/astro/rise_and_set_comparisons.html) by 0.8 seconds and 0.14 seconds. Equinoxes and solstices agree to within 1.1 seconds and new and full moons to within 0.12 seconds.
 
 * [timeanddate.com](https://www.timeanddate.com/astronomy/) is also a great web reference.
 
@@ -226,7 +226,7 @@ A [comparison document](https://hexdocs.pm/astro/rise_and_set_comparisons.html) 
 
 * **[Accuracy](https://hexdocs.pm/astro/accuracy.html)** — where the positions come from, how accurate results are near and far from the present, the uncertainty of ΔT, and eclipses against NASA and the USNO.
 
-* **[Rise and set comparisons](https://hexdocs.pm/astro/rise_and_set_comparisons.html)** — Astro's results against Skyfield, the USNO and timeanddate.com.
+* **[Accuracy comparisons](https://hexdocs.pm/astro/rise_and_set_comparisons.html)** — Astro's rise and set times, equinoxes, solstices and lunar phases against Skyfield, the USNO and timeanddate.com.
 
 The full API documentation is on [HexDocs](https://hexdocs.pm/astro).
 

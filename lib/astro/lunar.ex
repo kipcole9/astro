@@ -637,7 +637,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_before 738390
-      738375.5764820824
+      738375.576482127
 
   ### Reference
 
@@ -694,7 +694,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_at_or_after(738390)
-      738405.0359526364
+      738405.035952669
 
   ### Reference
 
@@ -1072,7 +1072,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_new_moon_nearest(738390)
-      738375.5764820818
+      738375.5764821288
 
   ### Reference
 
@@ -1122,10 +1122,10 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.lunar_phase_at(738389.5007195644)
-      179.99179178758195
+      179.99179127148588
 
       iex> Astro.Lunar.lunar_phase_at(738346.0544609067)
-      0.014270322532084379
+      0.014269956926000305
 
   ### Reference
 
@@ -1170,7 +1170,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_before(738368, Astro.Lunar.new_moon_phase())
-      738346.0532093873
+      738346.05320942
 
   ### Reference
 
@@ -1217,7 +1217,7 @@ defmodule Astro.Lunar do
   ### Examples
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_after(738368, Astro.Lunar.full_moon_phase())
-      738389.5013675035
+      738389.501367551
 
   ### Reference
 

@@ -171,7 +171,8 @@ defmodule Astro.Ephemeris.Kernel do
   * `{:ok, segment}` where `segment` is a map describing the
     matching Type 2 segment.
 
-  * `{:error, :not_found}` if no matching segment exists.
+  * `{:error, :not_found}` if no matching segment exists, or if no
+    ephemeris is loaded.
 
   ### Examples
 
@@ -186,9 +187,16 @@ defmodule Astro.Ephemeris.Kernel do
   @spec find_segment(integer(), integer(), float() | nil) ::
           {:ok, map()} | {:error, :not_found}
   def find_segment(target, centre, dynamical_time \\ nil) do
-    %__MODULE__{index: index} = ephemeris()
+    # With no ephemeris loaded no segment covers any time, which callers
+    # handle as they do a time outside the ephemeris.
+    case :persistent_term.get(@ephemeris_key, nil) do
+      %__MODULE__{index: index} -> find_covering(index, {target, centre}, dynamical_time)
+      nil -> {:error, :not_found}
+    end
+  end
 
-    case first_covering(Map.get(index, {target, centre}, []), dynamical_time) do
+  defp find_covering(index, key, dynamical_time) do
+    case first_covering(Map.get(index, key, []), dynamical_time) do
       nil -> {:error, :not_found}
       segment -> {:ok, segment}
     end

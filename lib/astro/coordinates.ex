@@ -8,7 +8,8 @@ defmodule Astro.Coordinates do
     argument used by JPL ephemerides).
   - Conversion of TDB seconds back to UTC `DateTime`.
   - Rotation of ICRF/J2000 Cartesian coordinates to the true equator and
-    equinox of date using IAU 1980 precession and nutation.
+    equinox of date using the ICRS frame bias, the IAU 2006 precession
+    and the IAU 1980 nutation.
   - Conversion of equatorial Cartesian to spherical (RA, Dec, distance).
   - Greenwich Apparent Sidereal Time (GAST) for the topocentric iteration.
 
@@ -23,7 +24,9 @@ defmodule Astro.Coordinates do
 
   ## Reference
 
-  Precession: Lieske et al. (1977), A&A 58, 1–16.
+  Frame bias: IERS Conventions (2010), eq. 5.21.
+  Precession: IAU 2006, Capitaine et al. (2003), A&A 412, 567–586;
+              IERS Conventions (2010), eq. 5.40.
   Nutation:   IAU 1980 series, Wahr (1981), Meeus Ch.22 (top 17 terms).
   GAST:       Meeus Ch.12 with equation of the equinoxes.
 
@@ -34,6 +37,20 @@ defmodule Astro.Coordinates do
   @jd_j2000 Time.jd_j2000()
   @seconds_per_day Time.seconds_per_day()
   @arcsec_per_deg Earth.arcsec_per_deg()
+
+  # IAU 2006 precession angles ζA, θA and zA in arcseconds, as
+  # polynomial coefficients in Julian centuries of TT from J2000.0
+  # (Capitaine et al. 2003; IERS Conventions 2010, eq. 5.40).
+  @zeta_a [2.650545, 2306.083227, 0.2988499, 0.01801828, -0.000005971, -0.0000003173]
+  @theta_a [0.0, 2004.191903, -0.4294934, -0.04182264, -0.000007089, -0.0000001274]
+  @z_a [-2.650545, 2306.077181, 1.0927348, 0.01826837, -0.000028596, -0.0000002904]
+
+  # Frame bias from the ICRS to the mean equator and equinox of J2000.0
+  # (IERS Conventions 2010, eq. 5.21): the offset of the equinox in right
+  # ascension and the offsets of the pole, in radians.
+  @bias_d_alpha -0.0146 / 3600.0 * :math.pi() / 180.0
+  @bias_xi -0.016617 / 3600.0 * :math.pi() / 180.0
+  @bias_eta -0.0068192 / 3600.0 * :math.pi() / 180.0
 
   # ── Time conversions ─────────────────────────────────────────────────────────
 
@@ -100,14 +117,16 @@ defmodule Astro.Coordinates do
   """
   defdelegate julian_centuries_from_dynamical_time(dynamical_time), to: Astro.Time
 
-  # ── Precession and nutation (IAU 1980) ───────────────────────────────────────
+  # ── Frame bias, precession (IAU 2006) and nutation (IAU 1980) ────────────────
 
   @doc """
   Rotates a J2000.0 ICRF Cartesian vector to the true equator
-  and equinox of date, applying IAU 1980 precession and nutation.
+  and equinox of date, applying the frame bias, precession and nutation.
 
-  The precession matrix uses Lieske (1977) angles and the nutation
-  uses the top 17 terms of the IAU 1980 series via `Astro.Earth.nutation/1`.
+  The frame bias takes the ICRF to the mean equator and equinox of
+  J2000.0, the precession matrix uses the IAU 2006 angles of Capitaine
+  et al. (2003), and the nutation uses the top 17 terms of the IAU 1980
+  series via `Astro.Earth.nutation/1`.
 
   ### Arguments
 
@@ -146,16 +165,17 @@ defmodule Astro.Coordinates do
   def icrf_to_true_equator({x, y, z}, dynamical_time, nutation) do
     t = julian_centuries_from_dynamical_time(dynamical_time)
 
-    # Precession angles from J2000.0 (Lieske 1977; Meeus 21.3), arcseconds
-    # to radians. Meeus 21.2's coefficients of the starting epoch T are not
-    # the t² and t³ terms; with T = 0 those are the ones below.
-    zeta_a = arcsec_to_rad(2306.2181 * t + 0.30188 * t * t + 0.017998 * t * t * t)
-    theta_a = arcsec_to_rad(2004.3109 * t - 0.42665 * t * t - 0.041833 * t * t * t)
-    z_a = arcsec_to_rad(2306.2181 * t + 1.09468 * t * t + 0.018203 * t * t * t)
+    # IAU 2006 precession angles from J2000.0, arcseconds to radians.
+    zeta_a = arcsec_to_rad(Astro.Math.poly(t, @zeta_a))
+    theta_a = arcsec_to_rad(Astro.Math.poly(t, @theta_a))
+    z_a = arcsec_to_rad(Astro.Math.poly(t, @z_a))
+
+    # Frame bias B, to first order in its milliarcsecond angles.
+    {xb, yb, zb} = frame_bias({x, y, z})
 
     # Precession matrix P (Meeus Ch.21) in standard math convention:
     # P = Rz(zA) · Ry(-θA) · Rz(ζA)
-    {x1, y1, z1} = rot_z({x, y, z}, zeta_a)
+    {x1, y1, z1} = rot_z({xb, yb, zb}, zeta_a)
     {x2, y2, z2} = rot_y({x1, y1, z1}, -theta_a)
     {x3, y3, z3} = rot_z({x2, y2, z2}, z_a)
 
@@ -171,6 +191,14 @@ defmodule Astro.Coordinates do
     {x6, y6, z6} = rot_x({x5, y5, z5}, eps)
 
     {x6, y6, z6}
+  end
+
+  defp frame_bias({x, y, z}) do
+    {
+      x + @bias_d_alpha * y - @bias_xi * z,
+      -@bias_d_alpha * x + y - @bias_eta * z,
+      @bias_xi * x + @bias_eta * y + z
+    }
   end
 
   # ── Spherical coordinates ────────────────────────────────────────────────────

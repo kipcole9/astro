@@ -248,7 +248,7 @@ defmodule Astro do
       iex> {azimuth, elevation} =
       ...>   Astro.sun_azimuth_elevation({151.20666584, -33.8559799094}, ~U[2019-12-04 02:00:00Z])
       iex> {Float.round(azimuth, 4), Float.round(elevation, 4)}
-      {343.3379, 77.8643}
+      {343.3378, 77.8643}
 
   ### Reference
 
@@ -314,7 +314,8 @@ defmodule Astro do
   Where the loaded JPL DE440s ephemeris covers the moment, the
   Earth-to-Sun vector is read from it at the moment less the light
   time, corrected for aberration, and rotated from the ICRF to the
-  true equator of date by IAU 1976 precession and IAU 1980 nutation.
+  true equator of date by the frame bias, the IAU 2006 precession and
+  the IAU 1980 nutation.
   Elsewhere the Sun's longitude comes from the 49-term series of
   Bretagnon and Simon, with aberration and nutation added, and is
   converted to right ascension and declination with the true
@@ -340,8 +341,8 @@ defmodule Astro do
 
   Inside the ephemeris the reduction reproduces Meeus's
   full-precision example 25.b to 0.2″. Outside it the series agree
-  with JPL over 1900–2100 to 0.76″ RMS in right ascension and 0.50″ in
-  declination (2.2″ and 1.3″ at most), and to 4,300 km in distance.
+  with JPL over 1900–2100 to 0.78″ RMS in right ascension and 0.50″ in
+  declination (2.5″ and 1.3″ at most), and to 4,300 km in distance.
   Far from the present the series drift, and ΔT, which places the
   moment in Terrestrial Time, becomes uncertain by minutes to hours;
   the [accuracy guide](accuracy.md) gives the details.
@@ -351,7 +352,7 @@ defmodule Astro do
       iex> %Geo.PointZ{coordinates: {right_ascension, declination, distance}, properties: properties} =
       ...>   Astro.sun_position_at(~D[1992-10-13])
       iex> {Float.round(right_ascension, 6), Float.round(declination, 6), round(distance)}
-      {-161.621245, -7.784069, 149240324715}
+      {-161.621235, -7.784067, 149240324715}
       iex> properties
       %{object: :sun, reference: :celestial}
 
@@ -415,8 +416,8 @@ defmodule Astro do
 
   Where the loaded JPL DE440s ephemeris covers the moment, the
   Earth-to-Moon vector is read from it 1.282 s earlier, the light
-  time, and rotated from the ICRF to the true equator of date by IAU
-  1976 precession and IAU 1980 nutation. No annual aberration is
+  time, and rotated from the ICRF to the true equator of date by the
+  frame bias, the IAU 2006 precession and the IAU 1980 nutation. No annual aberration is
   applied, because the Moon travels around the Sun with the Earth.
   Elsewhere the Moon's ecliptic longitude, latitude and distance come
   from the periodic terms of Meeus, *Astronomical Algorithms*, chapter
@@ -455,7 +456,7 @@ defmodule Astro do
 
       iex> Astro.moon_position_at(~D[1992-04-12]) |> Astro.Location.round(6)
       %Geo.PointZ{
-        coordinates: {134.697251, 13.765115, 368404879.697206},
+        coordinates: {134.697261, 13.765116, 368404879.697207},
         properties: %{object: :moon, reference: :celestial},
         srid: nil
       }
@@ -635,7 +636,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_before(~D[2021-08-23])
-      {:ok, ~U[2021-08-08 13:50:08.051917Z]}
+      {:ok, ~U[2021-08-08 13:50:08.055769Z]}
 
   ### Reference
 
@@ -718,7 +719,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_nearest(~D[2021-08-23])
-      {:ok, ~U[2021-08-08 13:50:08.051866Z]}
+      {:ok, ~U[2021-08-08 13:50:08.055930Z]}
 
   ### Reference
 
@@ -795,7 +796,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_new_moon_at_or_after(~D[2021-08-23])
-      {:ok, ~U[2021-09-07 00:51:46.307784Z]}
+      {:ok, ~U[2021-09-07 00:51:46.310600Z]}
 
   ### Reference
 
@@ -857,10 +858,10 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.lunar_phase_at ~U[2021-08-22 12:02:02.816534Z]
-      180.00068383330358
+      180.00068331724364
 
       iex> Astro.lunar_phase_at(~U[2021-07-10 01:16:37.026816Z])
-      359.9999651540469
+      359.9999647885912
 
   Outside the loaded ephemeris the phase comes from the analytical
   series:
@@ -1010,7 +1011,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_lunar_phase_at_or_before(~D[2021-08-01], Astro.Lunar.new_moon_phase())
-      {:ok, ~U[2021-07-10 01:16:37.291067Z]}
+      {:ok, ~U[2021-07-10 01:16:37.293883Z]}
 
   ### Reference
 
@@ -1092,7 +1093,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.date_time_lunar_phase_at_or_after(~D[2021-08-01], Astro.Lunar.full_moon_phase())
-      {:ok, ~U[2021-08-22 12:01:58.152306Z]}
+      {:ok, ~U[2021-08-22 12:01:58.156410Z]}
 
   ### Reference
 
@@ -2189,9 +2190,11 @@ defmodule Astro do
 
   ### Accuracy
 
-  Against Skyfield, using the same ephemeris, results agree to 0.95 s
-  on average and 1.6 s at most; Skyfield uses the Sun's apparent
-  semi-diameter for the day rather than a fixed 16′. Against
+  Against Skyfield, using the same ephemeris, at nine places below 60°
+  of latitude from 1950 to 2050, results agree to 0.8 s on average and
+  1.6 s at most; Skyfield uses the Sun's apparent semi-diameter for the
+  day rather than a fixed 16′, which matters most where the Sun meets
+  the horizon at a shallow angle, up to 18 s at Tromsø. Against
   timeanddate.com, which publishes to the minute, they agree to
   28.8 s on average and within a minute in 307 of 310 cases. Outside
   the ephemeris the series move the result by 0.07 s RMS and 0.21 s
@@ -2204,7 +2207,7 @@ defmodule Astro do
 
       iex> {:ok, date_time} = Astro.sunrise({151.20666584, -33.8559799094}, ~D[2019-12-04])
       iex> date_time
-      #DateTime<2019-12-04 05:37:06.206432+11:00 AEDT Australia/Sydney>
+      #DateTime<2019-12-04 05:37:06.200961+11:00 AEDT Australia/Sydney>
 
       iex> Astro.sunrise({-62.3481, 82.5018}, ~D[2019-12-04])
       {:error, :no_time}
@@ -2372,9 +2375,11 @@ defmodule Astro do
 
   ### Accuracy
 
-  Against Skyfield, using the same ephemeris, results agree to 0.95 s
-  on average and 1.6 s at most; Skyfield uses the Sun's apparent
-  semi-diameter for the day rather than a fixed 16′. Against
+  Against Skyfield, using the same ephemeris, at nine places below 60°
+  of latitude from 1950 to 2050, results agree to 0.8 s on average and
+  1.6 s at most; Skyfield uses the Sun's apparent semi-diameter for the
+  day rather than a fixed 16′, which matters most where the Sun meets
+  the horizon at a shallow angle, up to 18 s at Tromsø. Against
   timeanddate.com, which publishes to the minute, they agree to
   28.8 s on average and within a minute in 307 of 310 cases. Outside
   the ephemeris the series move the result by 0.07 s RMS and 0.21 s
@@ -2387,7 +2392,7 @@ defmodule Astro do
 
       iex> {:ok, date_time} = Astro.sunset({151.20666584, -33.8559799094}, ~D[2019-12-04])
       iex> date_time
-      #DateTime<2019-12-04 19:53:18.155710+11:00 AEDT Australia/Sydney>
+      #DateTime<2019-12-04 19:53:18.150198+11:00 AEDT Australia/Sydney>
 
       iex> Astro.sunset({-62.3481, 82.5018}, ~D[2019-12-04])
       {:error, :no_time}
@@ -2556,8 +2561,11 @@ defmodule Astro do
 
   ### Accuracy
 
-  Against Skyfield, using the same ephemeris, results agree to 0.08 s
-  on average and 0.1 s at most. Against the USNO, which publishes to
+  Against Skyfield, using the same ephemeris, at twelve places from
+  1950 to 2050, results agree to 0.14 s on average, and to 1.1 s at
+  most below 60° of latitude and 2.2 s above it; the largest
+  differences are in 2050, where the two libraries' predictions of ΔT
+  differ by 17 s. Against the USNO, which publishes to
   the minute, they agree to 15.5 s on average and 29 s at most in 70
   cases. Outside the ephemeris the series move the result by 0.22 s
   RMS and 0.93 s at most. As for the Sun, the atmosphere matters more
@@ -2570,7 +2578,7 @@ defmodule Astro do
 
       iex> {:ok, date_time} = Astro.moonrise({151.20666584, -33.8559799094}, ~D[2019-12-04])
       iex> date_time
-      #DateTime<2019-12-04 12:20:54.388717+11:00 AEDT Australia/Sydney>
+      #DateTime<2019-12-04 12:20:54.383245+11:00 AEDT Australia/Sydney>
 
       iex> Astro.moonrise({-62.3481, 82.5018}, ~D[2024-01-01])
       {:error, :no_time}
@@ -2743,8 +2751,11 @@ defmodule Astro do
 
   ### Accuracy
 
-  Against Skyfield, using the same ephemeris, results agree to 0.08 s
-  on average and 0.1 s at most. Against the USNO, which publishes to
+  Against Skyfield, using the same ephemeris, at twelve places from
+  1950 to 2050, results agree to 0.14 s on average, and to 1.1 s at
+  most below 60° of latitude and 2.2 s above it; the largest
+  differences are in 2050, where the two libraries' predictions of ΔT
+  differ by 17 s. Against the USNO, which publishes to
   the minute, they agree to 15.5 s on average and 29 s at most in 70
   cases. Outside the ephemeris the series move the result by 0.22 s
   RMS and 0.93 s at most. As for the Sun, the atmosphere matters more
@@ -3310,12 +3321,16 @@ defmodule Astro do
 
   ### Accuracy
 
-  The search ends within a millisecond of the crossing. For the June
-  solstice of 1962, Meeus gives 21h24m42s TD from the full VSOP87
-  theory (*Astronomical Algorithms*, chapter 27); Astro gives
-  21:24:07.8 UTC, which is 21h24m42.0s TD. Outside the ephemeris the
-  series put the events 14 s early on average over 1900–2100, 18 s
-  RMS and 50 s at most. Far from the present the time is limited by
+  The search ends within a millisecond of the crossing. Inside the
+  ephemeris, every equinox and solstice from 1901 to 2099 is within
+  1.1 s of Skyfield's in Terrestrial Time, 0.26 s on average. For the
+  June solstice of 1962, Astro gives 21:24:04.8 UTC, which is
+  21h24m39.0s TD, and Skyfield 21h24m39.2s TD; Meeus gives 21h24m42s TD
+  from the full VSOP87 theory (*Astronomical Algorithms*, chapter 27),
+  in the IAU 1976 precession, whose rate the IAU 2006 precession
+  corrects by 0.3″ a century. Outside the ephemeris the series put the
+  events 14 s early on average over 1900–2100, 19 s RMS and 53 s at
+  most. Far from the present the time is limited by
   ΔT, which is uncertain by minutes before about 1000 and after
   about 2500; the [accuracy guide](accuracy.md) gives the details.
 
@@ -3323,10 +3338,10 @@ defmodule Astro do
 
       iex> {:ok, dt} = Astro.equinox 2019, :march
       iex> DateTime.truncate(dt, :second)
-      ~U[2019-03-20 21:58:24Z]
+      ~U[2019-03-20 21:58:25Z]
       iex> {:ok, dt} = Astro.equinox 2019, :september
       iex> DateTime.truncate(dt, :second)
-      ~U[2019-09-23 07:50:08Z]
+      ~U[2019-09-23 07:50:09Z]
       iex> {:ok, dt} = Astro.equinox 900, :march
       iex> DateTime.to_date(dt)
       ~D[0900-03-20]
@@ -3445,12 +3460,16 @@ defmodule Astro do
 
   ### Accuracy
 
-  The search ends within a millisecond of the crossing. For the June
-  solstice of 1962, Meeus gives 21h24m42s TD from the full VSOP87
-  theory (*Astronomical Algorithms*, chapter 27); Astro gives
-  21:24:07.8 UTC, which is 21h24m42.0s TD. Outside the ephemeris the
-  series put the events 14 s early on average over 1900–2100, 18 s
-  RMS and 50 s at most. Far from the present the time is limited by
+  The search ends within a millisecond of the crossing. Inside the
+  ephemeris, every equinox and solstice from 1901 to 2099 is within
+  1.1 s of Skyfield's in Terrestrial Time, 0.26 s on average. For the
+  June solstice of 1962, Astro gives 21:24:04.8 UTC, which is
+  21h24m39.0s TD, and Skyfield 21h24m39.2s TD; Meeus gives 21h24m42s TD
+  from the full VSOP87 theory (*Astronomical Algorithms*, chapter 27),
+  in the IAU 1976 precession, whose rate the IAU 2006 precession
+  corrects by 0.3″ a century. Outside the ephemeris the series put the
+  events 14 s early on average over 1900–2100, 19 s RMS and 53 s at
+  most. Far from the present the time is limited by
   ΔT, which is uncertain by minutes before about 1000 and after
   about 2500; the [accuracy guide](accuracy.md) gives the details.
 
@@ -3458,10 +3477,10 @@ defmodule Astro do
 
       iex> {:ok, dt} = Astro.solstice 2019, :december
       iex> DateTime.truncate(dt, :second)
-      ~U[2019-12-22 04:19:24Z]
+      ~U[2019-12-22 04:19:25Z]
       iex> {:ok, dt} = Astro.solstice 2019, :june
       iex> DateTime.truncate(dt, :second)
-      ~U[2019-06-21 15:54:13Z]
+      ~U[2019-06-21 15:54:14Z]
       iex> {:ok, dt} = Astro.solstice 3500, :june
       iex> DateTime.to_date(dt)
       ~D[3500-06-20]
@@ -3562,7 +3581,7 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.solar_noon {151.20666584, -33.8559799094}, ~D[2019-12-06]
-      {:ok, ~U[2019-12-06 01:45:52.977018Z]}
+      {:ok, ~U[2019-12-06 01:45:52.973356Z]}
 
   ### Reference
 
@@ -3621,7 +3640,7 @@ defmodule Astro do
   ### Accuracy
 
   Outside the ephemeris the series agree with JPL over 1900–2100 to
-  0.75″ RMS and 2.0″ at most, with a mean bias of +0.56″. The Sun
+  0.76″ RMS and 2.6″ at most, with a mean bias of +0.56″. The Sun
   moves about 2.5″ a minute, so that bias puts the moment the Sun
   reaches a given longitude about 14 s early. The
   [accuracy guide](accuracy.md) gives the details, and how the series
@@ -3630,13 +3649,13 @@ defmodule Astro do
   ### Examples
 
       iex> Astro.sun_apparent_longitude ~D[2019-03-21]
-      0.0838600951350463
+      0.0838458892730777
       iex> Astro.sun_apparent_longitude ~D[2019-06-22]
-      90.32182153965914
+      90.32180711981147
       iex> Astro.sun_apparent_longitude ~D[2019-09-23]
-      179.68053562968015
+      179.6805209958061
       iex> Astro.sun_apparent_longitude ~D[2019-12-23]
-      270.8352772904792
+      270.835262447184
 
   ### Reference
 

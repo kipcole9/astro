@@ -49,6 +49,23 @@ defmodule Astro.Ephemeris.LoaderTest do
     assert :persistent_term.get(Kernel.ephemeris_key(), nil) == nil
   end
 
+  test "with no ephemeris loaded, positions and events come from the analytical series" do
+    :persistent_term.erase(Kernel.ephemeris_key())
+    sydney = {151.20666584, -33.8559799094}
+
+    assert Kernel.find_segment(301, 3) == {:error, :not_found}
+
+    assert Astro.Ephemeris.check_coverage(Astro.Time.date_time_to_moment(~D[2024-06-01])) ==
+             {:error, :not_found}
+
+    assert %Geo.PointZ{} = Astro.sun_position_at(~D[2024-06-01])
+    assert %Geo.PointZ{} = Astro.moon_position_at(~D[2024-06-01])
+    assert {:ok, %DateTime{}} = Astro.solstice(2024, :june)
+    assert {:ok, %DateTime{}} = Astro.date_time_new_moon_at_or_after(~D[2024-06-01])
+    assert {:ok, %DateTime{}} = Astro.sunrise(sydney, ~D[2024-06-01], time_zone: :utc)
+    assert {:ok, %DateTime{}} = Astro.moonrise(sydney, ~D[2024-06-01], time_zone: :utc)
+  end
+
   # Points the configuration at an ephemeris file that is not there, to be
   # downloaded from an address that refuses the connection.
   defp unreachable do

@@ -5,9 +5,10 @@ defmodule Astro.Ephemeris do
 
   The SPK file provides positions in ICRF/J2000 Cartesian coordinates (km).
   This module chains the available segments to produce each body's position
-  relative to the Earth's centre, then applies IAU 1980 precession and
-  nutation to yield apparent geocentric right ascension, declination and
-  distance in the true equator and equinox of date.
+  relative to the Earth's centre, then applies the ICRS frame bias, the
+  IAU 2006 precession and the IAU 1980 nutation to yield apparent
+  geocentric right ascension, declination and distance in the true
+  equator and equinox of date.
 
   ## Segment chaining (DE440s)
 
@@ -75,7 +76,7 @@ defmodule Astro.Ephemeris do
   datetime.
 
   Chains the Moon/EMB and Earth/EMB segments from the loaded JPL
-  ephemeris, then applies IAU 1980 precession and nutation to
+  ephemeris, then applies the frame bias, precession and nutation to
   produce coordinates in the true equator and equinox of date.
 
   ### Arguments
@@ -148,7 +149,8 @@ defmodule Astro.Ephemeris do
 
   Chains the Sun/SSB, EMB/SSB and Earth/EMB segments from the loaded
   JPL ephemeris (Sun/SSB − EMB/SSB − Earth/EMB), corrects for light
-  time and aberration, then applies IAU 1980 precession and nutation.
+  time and aberration, then applies the frame bias, precession and
+  nutation.
 
   ### Arguments
 
@@ -235,7 +237,7 @@ defmodule Astro.Ephemeris do
 
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.sun_ecliptic_position_dt(0.0)
       iex> {Float.round(longitude, 4), Float.round(latitude, 6), round(distance)}
-      {280.3682, 2.38e-4, 147103733}
+      {280.3682, 2.39e-4, 147103733}
 
   """
   @spec sun_ecliptic_position_dt(float()) ::
@@ -332,7 +334,7 @@ defmodule Astro.Ephemeris do
       iex> moment = Astro.Time.date_time_to_moment(~U[2024-06-21 12:00:00Z])
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.moon_ecliptic_position(moment)
       iex> {Float.round(longitude, 4), Float.round(latitude, 4), round(distance)}
-      {263.7436, -4.7566, 382267}
+      {263.7435, -4.7566, 382267}
 
   """
   @spec moon_ecliptic_position(Astro.Time.moment()) ::

@@ -1,5 +1,19 @@
 # Changelog
 
+## Astro version 2.12.0
+
+This is the changelog for Astro version 2.12.0, not yet released. For older changelogs please consult the release tag on [GitHub](https://github.com/kipcole9/astro/tags)
+
+### Changed
+
+* JPL positions are reduced with the IAU 2006 precession and the ICRS frame bias, where they used the IAU 1976 precession. Equinoxes and solstices now agree with Skyfield within 1.1 s from 1901 to 2099, where they differed by up to 7.8 s.
+
+* The [accuracy comparisons](https://hexdocs.pm/astro/rise_and_set_comparisons.html) cover twelve places from 1950 to 2090, and equinoxes, solstices and lunar phases against Skyfield.
+
+### Fixed
+
+* With no ephemeris loaded, `Astro.Ephemeris.Kernel.find_segment/3` returns `{:error, :not_found}`, so positions and events come from the analytical series, where every call raised an `ArgumentError`.
+
 ## Astro version 2.11.0
 
 This is the changelog for Astro version 2.11.0, released on November 1st, 2026. For older changelogs please consult the release tag on [GitHub](https://github.com/kipcole9/astro/tags)
