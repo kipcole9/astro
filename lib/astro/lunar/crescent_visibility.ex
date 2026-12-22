@@ -161,7 +161,7 @@ defmodule Astro.Lunar.CrescentVisibility do
   * `{:error, :no_sunset}` if no sunset occurs on the given date at
     the given location.
 
-  ### Examples
+  ### Example
 
       iex> mecca = %Geo.PointZ{coordinates: {39.8579, 21.3891, 0.0}}
       iex> Astro.Lunar.CrescentVisibility.yallop_new_visible_crescent(mecca, Astro.Time.date_time_to_moment(~D[2024-12-02]))
@@ -214,7 +214,7 @@ defmodule Astro.Lunar.CrescentVisibility do
   * `{:error, :no_sunset}` if no sunset occurs on the given date at
     the given location.
 
-  ### Examples
+  ### Example
 
       iex> mecca = %Geo.PointZ{coordinates: {39.8579, 21.3891, 0.0}}
       iex> Astro.Lunar.CrescentVisibility.odeh_new_visible_crescent(mecca, Astro.Time.date_time_to_moment(~D[2024-12-02]))
@@ -284,7 +284,7 @@ defmodule Astro.Lunar.CrescentVisibility do
   * `{:error, :no_sunset}` if no sunset occurs on the given date at
     the given location.
 
-  ### Examples
+  ### Example
 
       iex> mecca = %Geo.PointZ{coordinates: {39.8579, 21.3891, 0.0}}
       iex> moment = Astro.Time.date_time_to_moment(~D[2024-12-02])
@@ -499,7 +499,7 @@ defmodule Astro.Lunar.CrescentVisibility do
 
   Raises `ArgumentError` for a day more than 50,000 years from J2000.
 
-  ### Examples
+  ### Example
 
       iex> mecca = %Geo.PointZ{coordinates: {39.8262, 21.4225, 277.0}}
       iex> day = Date.to_gregorian_days(~D[2024-12-20])
@@ -556,7 +556,7 @@ defmodule Astro.Lunar.CrescentVisibility do
 
   Raises `ArgumentError` for a day more than 50,000 years from J2000.
 
-  ### Examples
+  ### Example
 
       iex> mecca = %Geo.PointZ{coordinates: {39.8262, 21.4225, 277.0}}
       iex> day = Date.to_gregorian_days(~D[2024-12-20])

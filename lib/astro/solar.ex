@@ -358,7 +358,7 @@ defmodule Astro.Solar do
   is as accurate as the longitude: the Sun moves about 2.5″ a minute,
   so 1″ of longitude is about 24 s.
 
-  ### Examples
+  ### Example
 
       # Find the June solstice (longitude 90°) in 2024
       iex> moment = Astro.Time.date_time_to_moment(~D[2024-05-22])
@@ -409,7 +409,7 @@ defmodule Astro.Solar do
     at or before `t` when the solar ecliptic longitude
     last exceeded `lambda` degrees.
 
-  ### Examples
+  ### Example
 
       # Estimate when the Sun last passed 90° before the June solstice
       iex> moment = Astro.Time.date_time_to_moment(~D[2024-06-21])
@@ -468,7 +468,7 @@ defmodule Astro.Solar do
   The same day as the moment search; see
   `solar_ecliptic_longitude_after/2`.
 
-  ### Examples
+  ### Example
 
       iex> day = Date.to_gregorian_days(~D[2024-01-01])
       iex> Astro.Solar.solar_longitude_day_on_or_after(315, day, 8 / 24) |> Date.from_gregorian_days()
@@ -524,7 +524,7 @@ defmodule Astro.Solar do
   The day of the crossing found to within a millisecond, as
   `solar_ecliptic_longitude_after/2` finds it.
 
-  ### Examples
+  ### Example
 
       iex> day = Date.to_gregorian_days(~D[2025-03-01])
       iex> Astro.Solar.solar_longitude_day_on_or_before(270, day, 8 / 24) |> Date.from_gregorian_days()
@@ -625,7 +625,7 @@ defmodule Astro.Solar do
   accurate as the Sun's right ascension and the sidereal time; see
   `Astro.solar_noon/2`.
 
-  ### Examples
+  ### Example
 
       iex> midnight = Astro.Time.date_time_to_moment(~D[2019-12-06])
       iex> noon = Astro.Solar.solar_noon(midnight, 151.20666584)
@@ -694,7 +694,7 @@ defmodule Astro.Solar do
 
   As for `solar_noon/2`.
 
-  ### Examples
+  ### Example
 
       iex> julian_day = Astro.Time.julian_day_from_date(~D[2000-01-01])
       iex> julian_centuries = Astro.Time.julian_centuries_from_julian_day(julian_day)
@@ -755,7 +755,7 @@ defmodule Astro.Solar do
   the year 1000, which is why `solar_noon/2` solves for the transit
   instead.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Solar.equation_of_time(0.0) |> Float.round(4)
       -3.2815
@@ -834,7 +834,7 @@ defmodule Astro.Solar do
   longitude to 0.003° RMS and 0.009° at most against JPL over
   1900–2100, the 0.01° Meeus states for the method.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Solar.sun_geometric_mean_longitude(0.0)
       280.46646
@@ -884,7 +884,7 @@ defmodule Astro.Solar do
   longitude to 0.003° RMS and 0.009° at most against JPL over
   1900–2100, the 0.01° Meeus states for the method.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Solar.sun_geometric_mean_anomaly(0.0)
       357.52911
@@ -927,7 +927,7 @@ defmodule Astro.Solar do
   longitude to 0.003° RMS and 0.009° at most against JPL over
   1900–2100, the 0.01° Meeus states for the method.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Solar.earth_orbit_eccentricity(0.0)
       0.016708634
@@ -975,7 +975,7 @@ defmodule Astro.Solar do
   longitude to 0.003° RMS and 0.009° at most against JPL over
   1900–2100, the 0.01° Meeus states for the method.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Solar.sun_equation_of_center(0.0)
       -0.08430148943719645
@@ -1030,7 +1030,7 @@ defmodule Astro.Solar do
   45″; at ±10,000 years they differ by more than a day of the Sun's
   motion. The [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> {longitude, latitude, distance} =
       ...>   Astro.Solar.analytical_solar_ecliptic_position(Astro.Time.j2000())
@@ -1077,7 +1077,7 @@ defmodule Astro.Solar do
   declination 0.50″ RMS (2.5″ and 1.3″ at most). The
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> {right_ascension, declination, distance} =
       ...>   Astro.Solar.analytical_solar_position(Astro.Time.j2000())

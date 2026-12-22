@@ -581,7 +581,7 @@ defmodule Astro.Lunar do
 
   * The lunar radius as a float in kilometers.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_radius()
       1737.4
@@ -634,7 +634,7 @@ defmodule Astro.Lunar do
   place new moons within 6.0 s RMS of JPL over 1900–2100. See
   `Astro.date_time_new_moon_before/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.date_time_new_moon_before 738390
       738375.5764820635
@@ -691,7 +691,7 @@ defmodule Astro.Lunar do
   place new moons within 6.0 s RMS of JPL over 1900–2100. See
   `Astro.date_time_new_moon_before/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.date_time_new_moon_at_or_after(738390)
       738405.035952585
@@ -754,7 +754,7 @@ defmodule Astro.Lunar do
   The same day as the moment search, whose new moons are within a
   millisecond of the phase crossing; see `date_time_new_moon_before/1`.
 
-  ### Examples
+  ### Example
 
       iex> day = Date.to_gregorian_days(~D[2024-06-15])
       iex> Astro.Lunar.new_moon_day_before(day, 8 / 24) |> Date.from_gregorian_days()
@@ -811,7 +811,7 @@ defmodule Astro.Lunar do
   The same day as the moment search; see
   `date_time_new_moon_at_or_after/1`.
 
-  ### Examples
+  ### Example
 
       iex> day = Date.to_gregorian_days(~D[2024-06-15])
       iex> Astro.Lunar.new_moon_day_on_or_after(day, 8 / 24) |> Date.from_gregorian_days()
@@ -1069,7 +1069,7 @@ defmodule Astro.Lunar do
   place new moons within 6.0 s RMS of JPL over 1900–2100. See
   `Astro.date_time_new_moon_before/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.date_time_new_moon_nearest(738390)
       738375.5764820633
@@ -1196,7 +1196,7 @@ defmodule Astro.Lunar do
   ephemeris the series place the phases within about 6 s RMS of JPL
   over 1900–2100. See `Astro.date_time_lunar_phase_at_or_after/2`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_before(738368, Astro.Lunar.new_moon_phase())
       738346.0532093974
@@ -1243,7 +1243,7 @@ defmodule Astro.Lunar do
   ephemeris the series place the phases within about 6 s RMS of JPL
   over 1900–2100. See `Astro.date_time_lunar_phase_at_or_after/2`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.date_time_lunar_phase_at_or_after(738368, Astro.Lunar.full_moon_phase())
       738389.5013674711
@@ -1286,7 +1286,7 @@ defmodule Astro.Lunar do
   `analytical_lunar_position/1`, within 2.7″ RMS in right ascension and
   1.3″ in declination of JPL over 1900–2100. See `Astro.moon_position_at/1`.
 
-  ### Examples
+  ### Example
 
       iex> {ra, _dec, _dist} = Astro.Lunar.lunar_position(738390)
       iex> Float.round(ra, 2)
@@ -1384,7 +1384,7 @@ defmodule Astro.Lunar do
   0.6786. Outside the ephemeris the series agree with JPL to 0.0000045
   RMS over 1900–2100.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.illuminated_fraction_of_moon(738390)
       ...> |> Float.round(4)
@@ -1417,7 +1417,7 @@ defmodule Astro.Lunar do
 
   * `0.0`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.new_moon_phase()
       0.0
@@ -1436,7 +1436,7 @@ defmodule Astro.Lunar do
 
   * `180.0`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.full_moon_phase()
       180.0
@@ -1455,7 +1455,7 @@ defmodule Astro.Lunar do
 
   * `90.0`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.first_quarter_phase()
       90.0
@@ -1474,7 +1474,7 @@ defmodule Astro.Lunar do
 
   * `270.0`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.last_quarter_phase()
       270.0
@@ -1515,7 +1515,7 @@ defmodule Astro.Lunar do
   From JPL inside the loaded ephemeris; elsewhere from the series,
   within 1.1″ RMS and 4.9″ at most of JPL over 1900–2100.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_latitude(738390) |> Float.round(4)
       -5.0095
@@ -1557,7 +1557,7 @@ defmodule Astro.Lunar do
   to about 1° lower, its parallax, and refraction raises it by about
   34′ at the horizon.
 
-  ### Examples
+  ### Example
 
       iex> sydney = %Geo.PointZ{coordinates: {151.20666584, -33.8559799094, 0.0}}
       iex> Astro.Lunar.lunar_altitude(Astro.Time.j2000(), sydney) |> Float.round(4)
@@ -1608,7 +1608,7 @@ defmodule Astro.Lunar do
   From JPL inside the loaded ephemeris; elsewhere from the series,
   within 2.9 km RMS and 11.7 km at most of JPL over 1900–2100.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_distance(738390) |> trunc()
       381257780
@@ -1782,7 +1782,7 @@ defmodule Astro.Lunar do
   It follows from the Moon's distance, which the series give within
   2.9 km RMS of JPL; that changes it by under 0.03″.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.equatorial_horizontal_parallax(738390)
       ...> |> Float.round(4)
@@ -1828,7 +1828,7 @@ defmodule Astro.Lunar do
   It follows from the Moon's distance, which the series give within
   2.9 km RMS of JPL; that changes it by under 0.03″.
 
-  ### Examples
+  ### Example
 
       iex> sydney = %Geo.PointZ{coordinates: {151.20666584, -33.8559799094, 0.0}}
       iex> Astro.Lunar.topocentric_lunar_parallax(Astro.Time.j2000(), sydney) |> Float.round(4)
@@ -1867,7 +1867,7 @@ defmodule Astro.Lunar do
   It follows from the Moon's distance, which the series give within
   2.9 km RMS of JPL; that changes it by under 0.03″.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.angular_semi_diameter(Astro.Time.j2000()) |> Float.round(4)
       0.2473
@@ -1909,7 +1909,7 @@ defmodule Astro.Lunar do
   refraction; the refraction of the real atmosphere at the horizon
   varies far more than the distance does.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.horizontal_dip(Astro.Time.j2000()) |> Float.round(4)
       0.0941
@@ -1951,7 +1951,7 @@ defmodule Astro.Lunar do
   The positions the series give are within 2.7″ RMS of JPL in
   longitude over 1900–2100; see `analytical_lunar_ecliptic_position/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.mean_lunar_ecliptic_longitude(0.0)
       218.3164477
@@ -1994,7 +1994,7 @@ defmodule Astro.Lunar do
   The positions the series give are within 2.7″ RMS of JPL in
   longitude over 1900–2100; see `analytical_lunar_ecliptic_position/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_elongation(0.0)
       297.8501921
@@ -2033,7 +2033,7 @@ defmodule Astro.Lunar do
   The positions the series give are within 2.7″ RMS of JPL in
   longitude over 1900–2100; see `analytical_lunar_ecliptic_position/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.solar_anomaly(0.0)
       357.5291092
@@ -2072,7 +2072,7 @@ defmodule Astro.Lunar do
   The positions the series give are within 2.7″ RMS of JPL in
   longitude over 1900–2100; see `analytical_lunar_ecliptic_position/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_anomaly(0.0)
       134.9633964
@@ -2108,7 +2108,7 @@ defmodule Astro.Lunar do
 
   * The angular distance as a float in degrees, from -90.0 to 90.0.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.lunar_node(Astro.Time.j2000()) |> Float.round(6)
       -86.718131
@@ -2153,7 +2153,7 @@ defmodule Astro.Lunar do
   The positions the series give are within 2.7″ RMS of JPL in
   longitude over 1900–2100; see `analytical_lunar_ecliptic_position/1`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Lunar.moon_node(0.0)
       93.272095
@@ -2204,7 +2204,7 @@ defmodule Astro.Lunar do
   [accuracy guide](accuracy.md) gives the details, and how the series
   drift far from the present.
 
-  ### Examples
+  ### Example
 
   Meeus, *Astronomical Algorithms*, example 47.a, gives 133.167265°,
   −3.229126° and 368,409.7 km for 1992 April 12 at 0h TD; the small
@@ -2254,7 +2254,7 @@ defmodule Astro.Lunar do
   declination 1.3″ RMS (10.1″ and 6.5″ at most). The
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
   Meeus, *Astronomical Algorithms*, example 47.a, gives 134.688470° and
   13.768368° for 1992 April 12 at 0h TD:

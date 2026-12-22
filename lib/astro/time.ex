@@ -346,7 +346,7 @@ defmodule Astro.Time do
 
   * The mean synodic month in days, `29.530588861`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.mean_synodic_month()
       29.530588861
@@ -378,7 +378,7 @@ defmodule Astro.Time do
 
   * The mean tropical year in days, `365.242189`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.mean_tropical_year()
       365.242189
@@ -410,7 +410,7 @@ defmodule Astro.Time do
 
   * A moment in the dynamical time scale (float Gregorian days).
 
-  ### Examples
+  ### Example
 
       iex> t = Astro.Time.date_time_to_moment(~U[2000-01-01 12:00:00Z])
       iex> dt = Astro.Time.dynamical_from_universal(t)
@@ -438,7 +438,7 @@ defmodule Astro.Time do
 
   * A moment in the UTC time scale (float Gregorian days).
 
-  ### Examples
+  ### Example
 
       iex> t = Astro.Time.date_time_to_moment(~U[2000-01-01 12:00:00Z])
       iex> dyn = Astro.Time.dynamical_from_universal(t)
@@ -509,7 +509,7 @@ defmodule Astro.Time do
 
   * A moment in local mean solar time (float Gregorian days).
 
-  ### Examples
+  ### Example
 
       iex> location = %Geo.PointZ{coordinates: {-90.0, 40.0, 0.0}}
       iex> t = 740047.5
@@ -541,7 +541,7 @@ defmodule Astro.Time do
 
   * A moment in UTC (float Gregorian days).
 
-  ### Examples
+  ### Example
 
       iex> location = %Geo.PointZ{coordinates: {-90.0, 40.0, 0.0}}
       iex> local_t = 740047.25
@@ -616,7 +616,7 @@ defmodule Astro.Time do
 
   * A moment in UTC (float Gregorian days).
 
-  ### Examples
+  ### Example
 
       iex> t = 740047.75
       iex> utc = Astro.Time.universal_from_standard(t, 0.25)
@@ -651,7 +651,7 @@ defmodule Astro.Time do
 
   * The mean sidereal time as a float in degrees, from 0.0 to 360.0.
 
-  ### Examples
+  ### Example
 
   Meeus's example 12.b, 1987 April 10 at 19:21 UT, is 128.7378734°:
 
@@ -694,7 +694,7 @@ defmodule Astro.Time do
 
   * The apparent sidereal time as a float in degrees, from 0.0 to 360.0.
 
-  ### Examples
+  ### Example
 
   Meeus's example 12.a, 1987 April 10 at 0h UT, is 197.6922296°. He
   used the IAU 1980 nutation; with the IAU 2000B nutation the equation
@@ -730,7 +730,7 @@ defmodule Astro.Time do
 
   * GMST in degrees (float, typically 0–360).
 
-  ### Examples
+  ### Example
 
       iex> gmst = Astro.Time.greenwich_mean_sidereal_time(~U[2000-01-01 12:00:00Z])
       iex> Float.round(gmst, 4)
@@ -768,7 +768,7 @@ defmodule Astro.Time do
 
   * Local sidereal time in degrees (float).
 
-  ### Examples
+  ### Example
 
       iex> lst = Astro.Time.local_sidereal_time({0.0, 51.5}, ~U[2000-01-01 12:00:00Z])
       iex> Float.round(lst, 4)
@@ -879,7 +879,7 @@ defmodule Astro.Time do
 
   * The Julian day at the start of `date`, as a float.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.ajd(~D[2000-01-01])
       2451544.5
@@ -928,7 +928,7 @@ defmodule Astro.Time do
 
   * Julian centuries from J2000.0 as a `float`.
 
-  ### Examples
+  ### Example
 
       iex> t = Astro.Time.date_time_to_moment(~U[2000-01-01 12:00:00Z])
       iex> Float.round(Astro.Time.julian_centuries_from_moment(t), 6)
@@ -954,7 +954,7 @@ defmodule Astro.Time do
 
   * The moment (fractional days since epoch) as a `float`.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.moment_from_julian_centuries(0.0)
       iex> Astro.Time.julian_centuries_from_moment(moment) |> Float.round(10)
@@ -978,7 +978,7 @@ defmodule Astro.Time do
 
   * The J2000.0 moment as a `float` (730485.5).
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.j2000()
       730485.5
@@ -1088,7 +1088,7 @@ defmodule Astro.Time do
 
   * `{:ok, date}` — a `t:Date.t/0`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.date_from_julian_days(2458822.5)
       {:ok, ~D[2019-12-05]}
@@ -1125,7 +1125,7 @@ defmodule Astro.Time do
 
   * `{:ok, utc_datetime}` — the corresponding UTC `DateTime`.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, dyn} = Astro.Time.date_time_from_julian_days(2451545.0)
       iex> {:ok, utc} = Astro.Time.utc_date_time_from_dynamical_date_time(dyn)
@@ -1155,7 +1155,7 @@ defmodule Astro.Time do
 
   * The Modified Julian Day as a `float`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Time.mjd(~D[2019-12-05])
       58822.0
@@ -1184,7 +1184,7 @@ defmodule Astro.Time do
   * `{:error, reason}` if `date` is not a valid date or `time_of_day`
     is 24 hours or more.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, dt} = Astro.Time.hours_and_date_to_date_time(12.0, ~D[2024-06-21])
       iex> DateTime.truncate(dt, :second)
@@ -1390,7 +1390,7 @@ defmodule Astro.Time do
   * A `float` representing the offset in seconds between Local Mean Time
     and Standard Time.
 
-  ### Examples
+  ### Example
 
       iex> location = %Geo.PointZ{coordinates: {0.0, 51.5, 0.0}}
       iex> gregorian_seconds = 63_871_632_000
@@ -1432,7 +1432,7 @@ defmodule Astro.Time do
   * `:no_such_time_or_zone` if the zone is unknown or the instant
     falls in a DST gap.
 
-  ### Examples
+  ### Example
 
       iex> t = Date.to_gregorian_days(~D[2021-08-01]) * (60 * 60 * 24)
       iex> Astro.Time.offset_for_zone(t, "Europe/London")
@@ -1498,7 +1498,7 @@ defmodule Astro.Time do
 
   * `{:error, reason}` if the time zone cannot be resolved or shifted.
 
-  ### Examples
+  ### Example
 
       iex> utc = ~U[2024-06-21 12:00:00Z]
       iex> location = %Geo.PointZ{coordinates: {0.0, 51.5, 0.0}}
@@ -1840,7 +1840,7 @@ defmodule Astro.Time do
 
   * Dynamical time as a `float` (TDB seconds past J2000.0).
 
-  ### Examples
+  ### Example
 
       iex> t = Astro.Time.date_time_to_moment(~U[2000-01-01 12:00:00Z])
       iex> dt = Astro.Time.dynamical_time_from_moment(t)
@@ -1872,7 +1872,7 @@ defmodule Astro.Time do
 
   * A moment (float Gregorian days since 0000-01-01) in UTC.
 
-  ### Examples
+  ### Example
 
       iex> t = Astro.Time.date_time_to_moment(~U[2000-01-01 12:00:00Z])
       iex> dt = Astro.Time.dynamical_time_from_moment(t)

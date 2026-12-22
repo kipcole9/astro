@@ -132,7 +132,7 @@ defmodule Astro.Ephemeris.Subset do
 
   * A list of `{target_id, centre_id}` tuples.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Ephemeris.Subset.default_bodies()
       [{301, 3}, {10, 0}, {3, 0}]

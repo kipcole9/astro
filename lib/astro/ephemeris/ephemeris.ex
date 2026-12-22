@@ -92,7 +92,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {right_ascension, declination, distance}} =
       ...>   Astro.Ephemeris.moon_position(~U[2024-06-21 12:00:00Z])
@@ -127,7 +127,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {right_ascension, declination, distance}} = Astro.Ephemeris.moon_position_dt(0.0)
       iex> {Float.round(right_ascension, 4), Float.round(declination, 4), round(distance)}
@@ -171,7 +171,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {right_ascension, declination, distance}} =
       ...>   Astro.Ephemeris.sun_position(~U[2024-06-21 12:00:00Z])
@@ -206,7 +206,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {right_ascension, declination, distance}} = Astro.Ephemeris.sun_position_dt(0.0)
       iex> {Float.round(right_ascension, 4), Float.round(declination, 4), round(distance)}
@@ -247,7 +247,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.sun_ecliptic_position_dt(0.0)
       iex> {Float.round(longitude, 4), Float.round(latitude, 6), round(distance)}
@@ -285,7 +285,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~U[2024-06-21 12:00:00Z])
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.sun_ecliptic_position(moment)
@@ -317,7 +317,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.moon_ecliptic_position_dt(0.0)
       iex> {Float.round(longitude, 4), Float.round(latitude, 4), round(distance)}
@@ -355,7 +355,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~U[2024-06-21 12:00:00Z])
       iex> {:ok, {longitude, latitude, distance}} = Astro.Ephemeris.moon_ecliptic_position(moment)
@@ -387,7 +387,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~U[2024-06-21 12:00:00Z])
       iex> {:ok, {right_ascension, declination, distance}} = Astro.Ephemeris.sun_position_from_moment(moment)
@@ -425,7 +425,7 @@ defmodule Astro.Ephemeris do
 
   * `{:error, reason}` if a required ephemeris segment is not found.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~U[2024-06-21 12:00:00Z])
       iex> {:ok, {right_ascension, declination, distance}} = Astro.Ephemeris.moon_position_from_moment(moment)
@@ -520,7 +520,7 @@ defmodule Astro.Ephemeris do
 
   * The equatorial horizontal parallax in degrees.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Ephemeris.equatorial_horizontal_parallax(384_400.0) |> Float.round(6)
       0.950721

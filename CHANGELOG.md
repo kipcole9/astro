@@ -2,7 +2,7 @@
 
 ## Astro version 2.12.0
 
-This is the changelog for Astro version 2.12.0, not yet released. For older changelogs please consult the release tag on [GitHub](https://github.com/kipcole9/astro/tags)
+This is the changelog for Astro version 2.12.0, released on December 22nd, 2026. For older changelogs please consult the release tag on [GitHub](https://github.com/kipcole9/astro/tags)
 
 ### Changed
 
@@ -11,6 +11,10 @@ This is the changelog for Astro version 2.12.0, not yet released. For older chan
 * Rise and set searches find the nutation once per search window and bracket rather than for every sample, and phase and solar longitude searches finish with secant steps, so all are faster despite the longer series.
 
 * The [accuracy comparisons](https://hexdocs.pm/astro/rise_and_set_comparisons.html) cover twelve places from 1950 to 2090, and equinoxes, solstices and lunar phases against Skyfield.
+
+* `LICENSE.md` credits the JPL DE440s ephemeris the package bundles, which NAIF's rules for SPICE kernels allow it to redistribute.
+
+* Accepts geo 4 as well as geo 3, `{:geo, "~> 3.0 or ~> 4.0"}`; geo 4 changed only GeoJSON decoding, which Astro does not use.
 
 ### Fixed
 

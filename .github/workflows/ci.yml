@@ -9,6 +9,10 @@ on:
     branches: [ "main" ]  # adapt branch for project
   pull_request:
     branches: [ "main" ]  # adapt branch for project
+  # Weekly, so that the latest-dependencies job catches a release of a
+  # dependency that breaks Astro between pushes.
+  schedule:
+    - cron: "0 6 * * 1"
 
 # Sets the ENV `MIX_ENV` to `test` for running tests
 env:
@@ -49,7 +53,7 @@ jobs:
       if: steps.cache.outputs.cache-hit != 'true'
       uses: erlef/setup-beam@v1
       with:
-        otp-version: "29.1.2"
+        otp-version: "29.2.1"
         elixir-version: "1.20.5-otp-29"
 
     # The trailing `true` creates the data directory, which tz_world's
@@ -80,29 +84,29 @@ jobs:
           - elixir: "1.17.3-otp-26"
             otp: "26.2.5.21"
           - elixir: "1.17.3-otp-27"
-            otp: "27.3.4.19"
+            otp: "27.3.4.21"
 
           # Elixir 1.18 - supports OTP 26-27
           - elixir: "1.18.6-otp-26"
             otp: "26.2.5.21"
           - elixir: "1.18.6-otp-27"
-            otp: "27.3.4.19"
+            otp: "27.3.4.21"
 
           # Elixir 1.19 - supports OTP 26-28
           - elixir: "1.19.7-otp-26"
             otp: "26.2.5.21"
           - elixir: "1.19.7-otp-27"
-            otp: "27.3.4.19"
+            otp: "27.3.4.21"
           - elixir: "1.19.7-otp-28"
-            otp: "28.5.0.8"
+            otp: "28.5.0.11"
 
           # Elixir 1.20 - supports OTP 27-29
           - elixir: "1.20.5-otp-27"
-            otp: "27.3.4.19"
+            otp: "27.3.4.21"
           - elixir: "1.20.5-otp-28"
-            otp: "28.5.0.8"
+            otp: "28.5.0.11"
           - elixir: "1.20.5-otp-29"
-            otp: "29.1.2"
+            otp: "29.2.1"
             lint: true
     steps:
     # Step: Setup Elixir + Erlang image as the base.
@@ -202,3 +206,54 @@ jobs:
       env:
         MIX_ENV: release
       run: mix docs --warnings-as-errors
+
+  # Resolves every dependency afresh, as a new consumer of the package would,
+  # and runs the suite on the lint toolchain, so a release of a dependency
+  # that the requirements in mix.exs allow but mix.lock does not hold yet is
+  # tested before a consumer meets it.
+  # The geo 3 row holds geo to the older major the requirement still allows,
+  # so both majors stay tested now that the lock holds geo 4.
+  dependencies:
+    name: "Dependencies: ${{ matrix.name }}"
+    runs-on: ubuntu-latest
+    needs: data
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: latest
+            geo: ""
+          - name: geo 3
+            geo: "~> 3.0"
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+
+    - name: Set up Elixir
+      uses: erlef/setup-beam@v1
+      with:
+        otp-version: "29.2.1"
+        elixir-version: "1.20.5-otp-29"
+
+    - name: Resolve dependencies afresh
+      run: |
+        if [ -n "${{ matrix.geo }}" ]; then
+          sed -i 's/{:geo, "~> 3.0 or ~> 4.0"}/{:geo, "${{ matrix.geo }}"}/' mix.exs
+          grep -F '{:geo, "${{ matrix.geo }}"}' mix.exs
+        fi
+        mix deps.unlock --all
+        mix deps.get
+        grep '"geo"' mix.lock
+
+    - name: Compile (warnings as errors)
+      run: mix compile --warnings-as-errors
+
+    - name: Restore time zone data
+      uses: actions/cache/restore@v6
+      with:
+        path: tz_world_data
+        key: tz-world-geodata-${{ env.TZ_WORLD_DATA_RELEASE }}
+        fail-on-cache-miss: true
+
+    - name: Run tests
+      run: mix test

@@ -188,7 +188,7 @@ defmodule Astro.Lunar.Eclipse do
     * `:gamma` — `σ` in equatorial radii of the Earth at the Moon's
       distance, positive when the Moon is north of the axis.
 
-  ### Examples
+  ### Example
 
       iex> geometry = Astro.Lunar.Eclipse.geometry(739_689.2917, :danjon)
       iex> Float.round(geometry.gamma, 3)
@@ -243,7 +243,7 @@ defmodule Astro.Lunar.Eclipse do
   * `{:error, :no_eclipse}` if none is found within 13 lunations, which
     does not happen.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.Lunar.Eclipse.eclipse_at_or_after(739_600.0, :danjon)
       iex> {eclipse.type, Float.round(eclipse.umbral_magnitude, 3)}
@@ -275,7 +275,7 @@ defmodule Astro.Lunar.Eclipse do
   * `{:error, :no_eclipse}` if none is found within 13 lunations, which
     does not happen.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.Lunar.Eclipse.eclipse_before(739_700.0, :danjon)
       iex> eclipse.type

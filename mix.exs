@@ -1,7 +1,7 @@
 defmodule Astro.MixProject do
   use Mix.Project
 
-  @version "2.11.0"
+  @version "2.12.0"
 
   def project do
     [
@@ -138,7 +138,7 @@ defmodule Astro.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:geo, "~> 3.0"},
+      {:geo, "~> 3.0 or ~> 4.0"},
 
       # If using tz_world to resolve geo location to time zone
       {:tz_world, "~> 2.4", optional: true},

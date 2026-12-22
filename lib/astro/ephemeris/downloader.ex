@@ -76,7 +76,7 @@ defmodule Astro.Ephemeris.Downloader do
 
   * A binary path string.
 
-  ### Examples
+  ### Example
 
       iex> path = Astro.Ephemeris.Downloader.ephemeris_path()
       iex> Path.basename(path) in ["de440s.bsp", "de440s-astro.bsp"]
@@ -115,7 +115,7 @@ defmodule Astro.Ephemeris.Downloader do
 
   * `{:error, reason}` if the file is missing and the download failed.
 
-  ### Examples
+  ### Example
 
       iex> path = Astro.Ephemeris.Downloader.ephemeris_path()
       iex> {:ok, ^path} = Astro.Ephemeris.Downloader.ensure_ephemeris(path)

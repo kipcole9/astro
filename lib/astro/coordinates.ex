@@ -67,7 +67,7 @@ defmodule Astro.Coordinates do
 
   * TDB seconds past J2000.0 as a float.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.dynamical_time_from_moment(Astro.Time.j2000()) |> Float.round(4)
       63.83
@@ -88,7 +88,7 @@ defmodule Astro.Coordinates do
 
   * A moment (fractional days since epoch) as a float.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.dynamical_time_to_moment(0.0) |> Float.round(6)
       730485.499261
@@ -109,7 +109,7 @@ defmodule Astro.Coordinates do
 
   * Julian centuries from J2000.0 as a float.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.julian_centuries_from_dynamical_time(3_155_760_000.0)
       1.0
@@ -150,7 +150,7 @@ defmodule Astro.Coordinates do
   * `{x', y', z'}` in the true equator and equinox of date frame,
     in the same units as the input.
 
-  ### Examples
+  ### Example
 
       iex> {x, y, z} = Astro.Coordinates.icrf_to_true_equator({1.0, 0.0, 0.0}, 0.0)
       iex> {Float.round(x, 6), Float.round(y, 6), Float.round(z, 6)}
@@ -227,7 +227,7 @@ defmodule Astro.Coordinates do
     in degrees in the range [0, 360), declination is in degrees
     in the range [-90, 90], and distance is in kilometers.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.cartesian_to_spherical({1.0, 1.0, 0.0})
       {45.0, 0.0, 1.4142135623730951}
@@ -264,7 +264,7 @@ defmodule Astro.Coordinates do
 
   * GAST in degrees, normalized to the range [0, 360).
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.gast(0.0) |> Float.round(4)
       280.1904
@@ -334,7 +334,7 @@ defmodule Astro.Coordinates do
   * `{x_ecl, y_ecl, z_ecl}` in the ecliptic of date frame,
     in the same units as the input.
 
-  ### Examples
+  ### Example
 
       iex> {x, y, z} = Astro.Coordinates.true_equator_to_ecliptic({1.0, 0.0, 0.0}, 0.0)
       iex> {Float.round(x, 6), Float.round(y, 6), Float.round(z, 6)}
@@ -375,7 +375,7 @@ defmodule Astro.Coordinates do
     is in degrees in the range [0, 360), latitude is in degrees
     in the range [-90, 90], and distance is in kilometers.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Coordinates.cartesian_to_ecliptic_spherical({1.0, 1.0, 0.0})
       {45.0, 0.0, 1.4142135623730951}
@@ -418,7 +418,7 @@ defmodule Astro.Coordinates do
   * `{right_ascension, declination}` in degrees, with right ascension in
     the range 0 to 360.
 
-  ### Examples
+  ### Example
 
   Meeus, *Astronomical Algorithms*, example 13.a (Pollux):
 

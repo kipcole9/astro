@@ -27,7 +27,7 @@ defmodule Astro.Supervisor do
       # mix.exs
       def deps do
         [
-          {:astro, "~> 2.11", runtime: false}
+          {:astro, "~> 2.12", runtime: false}
         ]
       end
 
@@ -113,7 +113,7 @@ defmodule Astro.Supervisor do
 
   * A child specification map.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Supervisor.child_spec([])
       %{id: Astro.Supervisor, start: {Astro.Supervisor, :start_link, []}, type: :supervisor}

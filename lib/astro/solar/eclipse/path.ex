@@ -260,7 +260,7 @@ defmodule Astro.Solar.Eclipse.Path do
     each a list of the up to two `t:limit_point/0`s of the curve at the
     moment.
 
-  ### Examples
+  ### Example
 
   At 18:00 UT on 8 April 2024 the central line of the total eclipse
   was over the Pacific, south-west of Mazatlán. NASA's path table, whose ΔT is 1.4 s larger, puts
@@ -346,7 +346,7 @@ defmodule Astro.Solar.Eclipse.Path do
     shadow axis misses the Earth, and the central line and umbral
     limits are empty for a partial eclipse.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.Solar.Eclipse.eclipse_at_or_after(739_300.0)
       iex> {:ok, path} = Astro.Solar.Eclipse.Path.path(eclipse, 1 / 1_440)

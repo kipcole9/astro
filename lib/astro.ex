@@ -183,7 +183,7 @@ defmodule Astro do
   * `true` if `phase` is a number from 0.0 to 360.0 inclusive, otherwise
     `false`.
 
-  ### Examples
+  ### Example
 
       iex> require Astro
       iex> Astro.is_lunar_phase(90.0)
@@ -243,7 +243,7 @@ defmodule Astro do
   RMS in azimuth and 0.6″ in elevation. The [accuracy guide](accuracy.md)
   gives the details.
 
-  ### Examples
+  ### Example
 
       iex> {azimuth, elevation} =
       ...>   Astro.sun_azimuth_elevation({151.20666584, -33.8559799094}, ~U[2019-12-04 02:00:00Z])
@@ -347,7 +347,7 @@ defmodule Astro do
   moment in Terrestrial Time, becomes uncertain by minutes to hours;
   the [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> %Geo.PointZ{coordinates: {right_ascension, declination, distance}, properties: properties} =
       ...>   Astro.sun_position_at(~D[1992-10-13])
@@ -452,7 +452,7 @@ defmodule Astro do
   the 265 s uncertainty at the year 0 is about 2.4′ of position. The
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.moon_position_at(~D[1992-04-12]) |> Astro.Location.round(6)
       %Geo.PointZ{
@@ -633,7 +633,7 @@ defmodule Astro do
   before about 1000 and after about 2500; the
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.date_time_new_moon_before(~D[2021-08-23])
       {:ok, ~U[2021-08-08 13:50:08.050287Z]}
@@ -716,7 +716,7 @@ defmodule Astro do
   before about 1000 and after about 2500; the
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.date_time_new_moon_nearest(~D[2021-08-23])
       {:ok, ~U[2021-08-08 13:50:08.050267Z]}
@@ -793,7 +793,7 @@ defmodule Astro do
   before about 1000 and after about 2500; the
   [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.date_time_new_moon_at_or_after(~D[2021-08-23])
       {:ok, ~U[2021-09-07 00:51:46.303348Z]}
@@ -1008,7 +1008,7 @@ defmodule Astro do
   moons 30 s at most). Far from the present the result is limited by
   ΔT; the [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.date_time_lunar_phase_at_or_before(~D[2021-08-01], Astro.Lunar.new_moon_phase())
       {:ok, ~U[2021-07-10 01:16:37.291932Z]}
@@ -1090,7 +1090,7 @@ defmodule Astro do
   moons 30 s at most). Far from the present the result is limited by
   ΔT; the [accuracy guide](accuracy.md) gives the details.
 
-  ### Examples
+  ### Example
 
       iex> Astro.date_time_lunar_phase_at_or_after(~D[2021-08-01], Astro.Lunar.full_moon_phase())
       {:ok, ~U[2021-08-22 12:01:58.149500Z]}
@@ -1284,7 +1284,7 @@ defmodule Astro do
   every instant also carries ΔT's uncertainty; the
   [accuracy guide](accuracy.md) gives it.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.lunar_eclipse_before(~D[2025-03-14])
       iex> {eclipse.type, DateTime.to_date(eclipse.greatest)}
@@ -1451,7 +1451,7 @@ defmodule Astro do
   eclipse in Terrestrial Time over 1901–2100, gamma and the magnitude
   within 0.0001, and every type the same.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.solar_eclipse_before(~D[2024-04-01])
       iex> {eclipse.type, DateTime.to_date(eclipse.greatest)}
@@ -3037,7 +3037,7 @@ defmodule Astro do
   * `{:error, :invalid_utc_offset}` if `:utc_offset` is not a whole
     number of seconds from −50,400 to 50,400.
 
-  ### Examples
+  ### Example
 
       iex> location = {39.8579, 21.3891}
       iex> Astro.new_visible_crescent(location, ~D[2025-03-31], :schaefer, extinction: 0.25)
@@ -3129,7 +3129,7 @@ defmodule Astro do
   predicts, which can differ from an actual sighting by a day when the
   crescent is near the criterion's boundary.
 
-  ### Examples
+  ### Example
 
       iex> Astro.first_visible_crescent_on_or_before({39.8262, 21.4225}, ~D[2024-12-20])
       {:ok, ~D[2024-12-02]}
@@ -3195,7 +3195,7 @@ defmodule Astro do
 
   As for `first_visible_crescent_on_or_before/4`.
 
-  ### Examples
+  ### Example
 
       iex> Astro.first_visible_crescent_on_or_after({39.8262, 21.4225}, ~D[2024-12-20])
       {:ok, ~D[2025-01-01]}
@@ -3578,7 +3578,7 @@ defmodule Astro do
   0.9 s. The [accuracy guide](accuracy.md) describes how ΔT limits
   results far from the present.
 
-  ### Examples
+  ### Example
 
       iex> Astro.solar_noon {151.20666584, -33.8559799094}, ~D[2019-12-06]
       {:ok, ~U[2019-12-06 01:45:52.973095Z]}
@@ -3646,7 +3646,7 @@ defmodule Astro do
   [accuracy guide](accuracy.md) gives the details, and how the series
   and ΔT drift far from the present.
 
-  ### Examples
+  ### Example
 
       iex> Astro.sun_apparent_longitude ~D[2019-03-21]
       0.08384632756299208

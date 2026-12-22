@@ -113,7 +113,7 @@ defmodule Astro.Lunar.Eclipse.Local do
   * `{:error, :not_visible}` if the Moon is below the horizon from the
     first penumbral contact to the last.
 
-  ### Examples
+  ### Example
 
   The total eclipse of 14 March 2025 was seen from Dallas, the Moon
   high in the south at greatest eclipse:

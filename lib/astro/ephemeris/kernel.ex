@@ -95,7 +95,7 @@ defmodule Astro.Ephemeris.Kernel do
   * `{:error, reason}` if the file cannot be read or is not a
     valid DAF/SPK file.
 
-  ### Examples
+  ### Example
 
       iex> path = Path.join(:code.priv_dir(:astro), "de440s-astro.bsp")
       iex> {:ok, kernel} = Astro.Ephemeris.Kernel.load(path)
@@ -132,7 +132,7 @@ defmodule Astro.Ephemeris.Kernel do
 
   * An `Astro.Ephemeris.Kernel` struct.
 
-  ### Examples
+  ### Example
 
       iex> %Astro.Ephemeris.Kernel{} = kernel = Astro.Ephemeris.Kernel.ephemeris()
       iex> is_struct(kernel, Astro.Ephemeris.Kernel)
@@ -251,7 +251,7 @@ defmodule Astro.Ephemeris.Kernel do
   * `{x, y, z}` position in kilometers relative to the segment's
     centre body.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, segment} = Astro.Ephemeris.Kernel.find_segment(301, 3, 0.0)
       iex> {x, y, z} = Astro.Ephemeris.Kernel.position(segment, 0.0)

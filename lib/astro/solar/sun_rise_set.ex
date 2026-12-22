@@ -231,7 +231,7 @@ defmodule Astro.Solar.SunRiseSet do
     in a time zone other than UTC and no time zone database is
     configured.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2019-12-04])
       iex> {:ok, sunrise} = Astro.Solar.SunRiseSet.sunrise({151.20666584, -33.8559799094}, moment, time_zone: :utc)
@@ -326,7 +326,7 @@ defmodule Astro.Solar.SunRiseSet do
     in a time zone other than UTC and no time zone database is
     configured.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2019-12-04])
       iex> {:ok, sunset} = Astro.Solar.SunRiseSet.sunset({151.20666584, -33.8559799094}, moment, time_zone: :utc)
@@ -371,7 +371,7 @@ defmodule Astro.Solar.SunRiseSet do
   * `true` if the Sun's upper limb is at or above the event threshold,
     otherwise `false`.
 
-  ### Examples
+  ### Example
 
       iex> sydney = {151.20666584, -33.8559799094}
       iex> Astro.Solar.SunRiseSet.sun_above_horizon?(sydney, Astro.Time.date_time_to_moment(~U[2019-12-04 02:00:00Z]))

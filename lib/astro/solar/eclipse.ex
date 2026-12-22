@@ -180,7 +180,7 @@ defmodule Astro.Solar.Eclipse do
     * `:tan_f1` and `:tan_f2` — the slopes of the penumbral and umbral
       cones.
 
-  ### Examples
+  ### Example
 
   At 18:00 TD on 8 April 2024, 17:58:51 UT, NASA's elements are
   `x = −0.318157` and `y = 0.219747`:
@@ -254,7 +254,7 @@ defmodule Astro.Solar.Eclipse do
   * `{:error, :no_eclipse}` if none is found within 13 lunations, which
     does not happen.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.Solar.Eclipse.eclipse_at_or_after(739_300.0)
       iex> {eclipse.type, Float.round(eclipse.gamma, 3)}
@@ -283,7 +283,7 @@ defmodule Astro.Solar.Eclipse do
   * `{:error, :no_eclipse}` if none is found within 13 lunations, which
     does not happen.
 
-  ### Examples
+  ### Example
 
       iex> {:ok, eclipse} = Astro.Solar.Eclipse.eclipse_before(739_400.0)
       iex> eclipse.type

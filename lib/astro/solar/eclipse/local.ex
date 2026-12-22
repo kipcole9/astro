@@ -147,7 +147,7 @@ defmodule Astro.Solar.Eclipse.Local do
     throughout, or the Sun is below the horizon from first contact to
     last.
 
-  ### Examples
+  ### Example
 
   Dallas saw totality on 8 April 2024:
 

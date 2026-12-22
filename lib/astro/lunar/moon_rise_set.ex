@@ -246,7 +246,7 @@ defmodule Astro.Lunar.MoonRiseSet do
     in a time zone other than UTC and no time zone database is
     configured.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2026-03-01])
       iex> {:ok, moonrise} = Astro.Lunar.MoonRiseSet.moonrise({151.20666584, -33.8559799094}, moment, time_zone: :utc)
@@ -345,7 +345,7 @@ defmodule Astro.Lunar.MoonRiseSet do
     in a time zone other than UTC and no time zone database is
     configured.
 
-  ### Examples
+  ### Example
 
       iex> moment = Astro.Time.date_time_to_moment(~D[2026-03-01])
       iex> {:ok, moonset} = Astro.Lunar.MoonRiseSet.moonset({151.20666584, -33.8559799094}, moment, time_zone: :utc)

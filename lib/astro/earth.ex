@@ -206,7 +206,7 @@ defmodule Astro.Earth do
 
   * The refraction at the horizon in degrees.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.refraction()
       0.5666666666666667
@@ -230,7 +230,7 @@ defmodule Astro.Earth do
 
   * The apparent solar radius in degrees.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.solar_radius()
       0.26666666666666666
@@ -252,7 +252,7 @@ defmodule Astro.Earth do
 
   * The equatorial radius in kilometers.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.earth_radius()
       6378.1366
@@ -284,7 +284,7 @@ defmodule Astro.Earth do
 
   * The distance to the geometric horizon in meters.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.horizon_distance(100.0)
       35716.06529280626
@@ -322,7 +322,7 @@ defmodule Astro.Earth do
   * The mean obliquity as a float angle in degrees
     at j2000.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.obliquity_j2000()
       23.4397
@@ -354,7 +354,7 @@ defmodule Astro.Earth do
   * `{delta_psi_rad, delta_eps_rad, eps0_rad}` representing
     the longitude, obliquity and mean obliquity.
 
-  ### Examples
+  ### Example
 
       iex> {_delta_psi, _delta_epsilon, mean_obliquity} = Astro.Earth.nutation(0.0)
       iex> Float.round(mean_obliquity * 180 / :math.pi(), 4)
@@ -423,7 +423,7 @@ defmodule Astro.Earth do
   * The solar elevation angle adjusted for the observer's
     elevation.
 
-  ### Examples
+  ### Example
 
       iex> Astro.Earth.elevation_adjustment(100.0)
       0.32083954000053305
